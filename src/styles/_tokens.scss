@@ -49,14 +49,42 @@ $dialog-backdrop: #07101cb0;
   --ds-hero-overlay-focus: #fff;
   --ds-dialog-backdrop: #{$dialog-backdrop};
   --ds-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ds-radius: .75rem;
+  --ds-font-size-small: .875rem;
+  --ds-font-size-body: 1rem;
+  --ds-font-size-heading: clamp(1.4rem, 2.5vw, 2rem);
+  --ds-font-size-display: clamp(2rem, 4vw, 3.25rem);
+  --ds-weight-regular: 400;
+  --ds-weight-emphasis: 650;
+  --ds-weight-bold: 700;
+  --ds-leading-heading: 1.2;
+  --ds-leading-control: 1.3;
+  --ds-leading-body: 1.6;
+  --ds-tracking-heading: -.025em;
+  --ds-tracking-display: -.04em;
+
+  --ds-space-compact: .35rem;
+  --ds-space-tight: .4rem;
+  --ds-space-xs: .5rem;
+  --ds-space-control: .65rem;
+  --ds-space-sm: .75rem;
+  --ds-space-inset: .8rem;
   --ds-space: 1rem;
+  --ds-space-lg: 1.5rem;
+  --ds-space-xl: 2rem;
+
+  --ds-radius-sm: .5rem;
+  --ds-radius: .75rem;
+  --ds-radius-round: 50%;
+
+  --ds-motion-enter: 350ms;
+  --ds-motion-spin: .85s;
+  --ds-ease-linear: linear;
   --ds-motion: 160ms;
   --ds-ease: cubic-bezier(.2,.8,.2,1);
   --ds-container: 76rem;
   background: var(--ds-bg);
   color: var(--ds-text);
-  font: 400 1rem/1.6 var(--ds-font);
+  font: var(--ds-weight-regular) var(--ds-font-size-body)/var(--ds-leading-body) var(--ds-font);
 }
 :where(.ds-root[data-theme="dark"]) { @include dark; }
 :where(.ds-root[data-theme="light"]) { @include light; }
@@ -64,5 +92,5 @@ $dialog-backdrop: #07101cb0;
   :where(.ds-root[data-theme="system"]) { @include dark; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(.ds-root) { --ds-motion: 0ms; }
+  :where(.ds-root) { --ds-motion: 0ms; --ds-motion-enter: 0ms; --ds-motion-spin: 0ms; }
 }

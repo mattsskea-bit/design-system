@@ -55,11 +55,23 @@ function luminance(hex) {
 }
 function contrast(a,b) { const values = [luminance(a),luminance(b)].sort((x,y) => y-x); return (values[0]+0.05)/(values[1]+0.05); }
 const source = readFileSync(new URL('../src/styles/_tokens.scss', import.meta.url), 'utf8');
-test('component colours use declared design tokens', () => {
-  const components = readFileSync(new URL('../src/styles/_components.scss', import.meta.url), 'utf8');
-  assert.doesNotMatch(components, /#[\da-f]{3,8}\b/i);
-  for (const [, name] of components.matchAll(/var\((--ds-[\w-]+)/g)) {
-    assert.ok(source.includes(name + ':'), 'Missing token ' + name);
+test('foundations and components use declared design tokens', () => {
+  const declared = new Set([...source.matchAll(/(--ds-[\w-]+):/g)].map(match => match[1]));
+  for (const file of ['tokens', 'foundations', 'components']) {
+    const styles = readFileSync(new URL('../src/styles/_' + file + '.scss', import.meta.url), 'utf8');
+    if (file !== 'tokens') assert.doesNotMatch(styles, /#[\da-f]{3,8}\b/i);
+    for (const [, name] of styles.matchAll(/var\((--ds-[\w-]+)/g)) {
+      assert.ok(declared.has(name), 'Missing token ' + name);
+    }
+  }
+});
+test('shared scales preserve public defaults and respect reduced motion', () => {
+  const [defaults, reduced] = source.split('@media (prefers-reduced-motion: reduce)');
+  for (const [name, value] of Object.entries({ space: '1rem', radius: '.75rem', motion: '160ms' })) {
+    assert.ok(defaults.includes('--ds-' + name + ': ' + value + ';'));
+  }
+  for (const duration of ['motion', 'motion-enter', 'motion-spin']) {
+    assert.ok(reduced.includes('--ds-' + duration + ': 0ms;'));
   }
 });
 for (const theme of ['light','dark']) {
