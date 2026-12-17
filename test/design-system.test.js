@@ -55,6 +55,13 @@ function luminance(hex) {
 }
 function contrast(a,b) { const values = [luminance(a),luminance(b)].sort((x,y) => y-x); return (values[0]+0.05)/(values[1]+0.05); }
 const source = readFileSync(new URL('../src/styles/_tokens.scss', import.meta.url), 'utf8');
+test('component colours use declared design tokens', () => {
+  const components = readFileSync(new URL('../src/styles/_components.scss', import.meta.url), 'utf8');
+  assert.doesNotMatch(components, /#[\da-f]{3,8}\b/i);
+  for (const [, name] of components.matchAll(/var\((--ds-[\w-]+)/g)) {
+    assert.ok(source.includes(name + ':'), 'Missing token ' + name);
+  }
+});
 for (const theme of ['light','dark']) {
   const body = source.match(new RegExp('@mixin ' + theme + ' \\{([\\s\\S]*?)\\n\\}'))[1];
   const tokens = Object.fromEntries([...body.matchAll(/--ds-([\w-]+):\s*(#[\da-f]{3,6});/gi)].map(m => [m[1], m[2]]));
