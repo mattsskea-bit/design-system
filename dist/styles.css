@@ -627,6 +627,19 @@
   background: var(--ds-primary);
 }
 
+.ds-progress:indeterminate {
+  appearance: none;
+  background: repeating-linear-gradient(115deg, var(--ds-primary) 0 var(--ds-space-xs), var(--ds-raised) var(--ds-space-xs) var(--ds-space));
+}
+
+.ds-progress:indeterminate::-webkit-progress-bar {
+  background: inherit;
+}
+
+.ds-progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
 .ds-card {
   display: flex;
   flex-direction: column;
@@ -961,6 +974,13 @@
 }
 
 @media (forced-colors: active) {
+  .ds-progress {
+    forced-color-adjust: none;
+    appearance: none;
+    --ds-primary: Highlight;
+    --ds-raised: Canvas;
+    outline: 1px solid CanvasText;
+  }
   .ds-switch__input {
     forced-color-adjust: none;
     background: Canvas;

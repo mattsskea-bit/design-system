@@ -25,6 +25,8 @@
 - [ ] Review all hero/card layouts at all widths; test prefers-reduced-motion and contrast of actual rendered state.
 - [ ] Enable Storybook accessibility addon for each theme/viewport. Resolve or document issues; test at least NVDA or VoiceOver manually.
 - [ ] Inspect with Windows high-contrast/forced-colors and touch input.
+- [ ] DS-04.2 — With NVDA or VoiceOver, verify icon and loading button names, selection states, switch announcements and labelled progress (72% versus unknown).
+- [ ] Check the controls in Safari and Firefox and on physical touch devices in both themes. Verify label hit areas, picker operation, disabled states, focus rings and progress visibility with reduced motion and forced colours.
 - [ ] Pack npm tarball, install into a fresh vanilla, Vue and React sample; confirm CSS and JS imports and behaviour teardown.
 - [ ] Commit lockfile, review GitHub CI and release notes; agree npm scope/license before publication.
 

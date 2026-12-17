@@ -1,7 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { catalog } from '../demo/catalog.js';
 import { enhanceField, enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+
+test('button and progress examples expose native actions and states', () => {
+  // Capture the static markup before any browser interactions.
+  const render = title => catalog.find(entry => entry[1] === title)[2]().innerHTML;
+  const previous = globalThis.document;
+  globalThis.document = { createElement: () => ({ querySelectorAll: () => [] }) };
+  try {
+    const buttons = render('Buttons');
+    assert.match(buttons, /ds-button--submit" type="submit"/);
+    assert.match(buttons, /ds-button--cancel" type="button"/);
+    assert.match(buttons, /ds-button--icon"[^>]+aria-label="Add item"/);
+    assert.match(buttons, /<button[^>]+disabled aria-busy="true"/);
+    const bars = render('Progress bar').match(/<progress [^>]+>/g);
+    assert.equal(bars.length, 2);
+    assert.match(bars[0], /max="100" value="72"/);
+    assert.doesNotMatch(bars[1], /\bvalue=/);
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+});
 
 function requiredField() {
   const attributes = new Map([['aria-describedby', 'hint']]);

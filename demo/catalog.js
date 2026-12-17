@@ -7,7 +7,10 @@ const make = (markup) => {
   root.innerHTML = markup; // Static developer-authored templates only, never CMS content.
   return root;
 };
-const btn = (label, variant = 'neutral', extra = '') => '<button class="ds-button ds-button--' + variant + '" type="button" ' + extra + '>' + label + '</button>';
+const btn = (label, variant = 'neutral', extra = '') => {
+  const type = variant === 'submit' ? 'submit' : 'button';
+  return '<button class="ds-button ds-button--' + variant + '" type="' + type + '" ' + extra + '>' + label + '</button>';
+};
 const imageUrl = './media/landscape.png';
 const field = (label, type = 'text', attrs = '', hint = '') => {
   const id = unique();
