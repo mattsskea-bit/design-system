@@ -121,7 +121,7 @@ function hero(variant) {
 }
 function files() {
   const id = unique();
-  const root = make('<div class="ds-field"><label class="ds-field__label" for="' + id + '">Choose a document</label><input class="ds-field__control" id="' + id + '" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-describedby="' + id + '-hint ' + id + '-status"><p class="ds-field__hint" id="' + id + '-hint">PDF, PNG or JPEG up to 5 MB. No files are uploaded.</p><p id="' + id + '-status" class="ds-status" role="status">No file selected.</p>' + btn('Clear selection', 'cancel') + '</div>');
+  const root = make('<div class="ds-field"><label class="ds-field__label" for="' + id + '">Choose a document</label><input class="ds-field__control" id="' + id + '" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-describedby="' + id + '-hint ' + id + '-status"><p class="ds-field__hint" id="' + id + '-hint">PDF, PNG or JPEG up to 5 MiB. No files are uploaded.</p><p id="' + id + '-status" class="ds-status" role="status">No file selected.</p>' + btn('Clear selection', 'cancel') + '</div>');
   const input = root.querySelector('input');
   const status = root.querySelector('[role="status"]');
   enhanceFileInput(input, status, { maxBytes: 5 * 1024 * 1024, types: ['application/pdf', 'image/png', 'image/jpeg'] });
