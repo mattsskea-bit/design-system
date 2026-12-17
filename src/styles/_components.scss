@@ -44,6 +44,15 @@
 .ds-progress::-webkit-progress-bar { background: var(--ds-raised); }
 .ds-progress::-webkit-progress-value { background: var(--ds-primary); }
 .ds-progress::-moz-progress-bar { background: var(--ds-primary); }
+// A static pattern distinguishes unknown progress from 0% without motion.
+.ds-progress:indeterminate {
+  appearance: none;
+  background: repeating-linear-gradient(115deg,
+    var(--ds-primary) 0 var(--ds-space-xs),
+    var(--ds-raised) var(--ds-space-xs) var(--ds-space));
+}
+.ds-progress:indeterminate::-webkit-progress-bar { background: inherit; }
+.ds-progress:indeterminate::-moz-progress-bar { background: transparent; }
 .ds-card { display: flex; flex-direction: column; gap: var(--ds-space-control); min-width: 0; overflow: hidden; padding: clamp(var(--ds-space), 2vw, var(--ds-space-lg)); border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); box-shadow: var(--ds-shadow);
   &__image { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: .4rem; }
   &__stat { font-size: 2.3rem; font-weight: 750; line-height: 1; }
@@ -122,6 +131,13 @@
 }
 .ds-button:focus-visible { box-shadow: var(--ds-shadow); }
 @media (forced-colors: active) {
+  .ds-progress {
+    forced-color-adjust: none;
+    appearance: none;
+    --ds-primary: Highlight;
+    --ds-raised: Canvas;
+    outline: 1px solid CanvasText;
+  }
   .ds-switch__input { forced-color-adjust: none; background: Canvas; border-color: ButtonText; }
   .ds-switch__input::after { background: ButtonText; }
   .ds-switch__input:checked { background: Highlight; border-color: Highlight; }
