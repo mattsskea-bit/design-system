@@ -818,6 +818,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  overflow-wrap: anywhere;
 }
 .ds-breadcrumb__item {
   display: inline-flex;
@@ -843,6 +844,7 @@
   width: 100%;
   min-width: 34rem;
   text-align: start;
+  overflow-wrap: anywhere;
 }
 .ds-table caption {
   text-align: start;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { catalog } from '../demo/catalog.js';
-import { enhanceField, enhanceFileInput, enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl, createSafeFrame } from '../src/index.js';
+import { enhanceField, enhanceFileInput, enhanceHeader, mountPagination, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl, createSafeFrame } from '../src/index.js';
 
 test('button and progress examples expose native actions and states', () => {
   // Capture the static markup before any browser interactions.
@@ -133,6 +133,54 @@ test('pagination tokens include current and boundary pages', () => {
   assert.deepEqual(paginationTokens(10, 10), [1, 'start-gap', 6, 7, 8, 9, 10]);
   assert.deepEqual(paginationTokens(3, 5), [1, 2, 3, 4, 5]);
 });
+test('pagination shows every page through seven and switches gaps at the boundaries', () => {
+  assert.deepEqual(paginationTokens(4, 7), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(paginationTokens(4, 8), [1, 2, 3, 4, 5, 'end-gap', 8]);
+  assert.deepEqual(paginationTokens(5, 8), [1, 'start-gap', 4, 5, 6, 7, 8]);
+  assert.deepEqual(paginationTokens(5, 9), [1, 'start-gap', 4, 5, 6, 'end-gap', 9]);
+  assert.throws(() => paginationTokens(1, 0), TypeError);
+  assert.throws(() => paginationTokens(1.5, 10), TypeError);
+});
+
+test('page slices cover each record once, including a partial final page', () => {
+  const records = items.slice(0, 97);
+  for (const size of [5, 10, 20]) {
+    const last = paginate(records, 100, size);
+    assert.equal(last.start, 97 - (97 % size) + 1);
+    assert.equal(last.end, 97);
+    const pages = Array.from({ length: last.pageCount }, (_, i) => paginate(records, i + 1, size));
+    assert.deepEqual(pages.flatMap(result => result.items), records);
+  }
+});
+
+test('mounted controls use the clamped page for current, previous and next', () => {
+  const children = [];
+  const nav = {
+    ownerDocument: { createElement: () => Object.assign(new EventTarget(), {
+      dataset: {}, setAttribute(name, value) { this[name] = value; }
+    }) },
+    contains: () => false,
+    append: child => children.push(child),
+    replaceChildren: () => { children.length = 0; }
+  };
+  const current = () => children.filter(child => child['aria-current'] === 'page').map(child => child.textContent);
+  const changes = [];
+  const pager = mountPagination(nav, { page: 0, pageCount: 20, onChange: page => changes.push(page) });
+  assert.deepEqual(current(), ['1']);
+  assert.ok(children[0].disabled);
+  children.at(-1).dispatchEvent(new Event('click'));
+  pager.update({ page: 20, pageCount: 5 });
+  assert.deepEqual(current(), ['5']);
+  assert.ok(children.at(-1).disabled);
+  children[0].dispatchEvent(new Event('click'));
+  assert.deepEqual(changes, [2, 4]);
+  pager.update(paginate([], 20, 10));
+  assert.deepEqual(current(), ['1']);
+  assert.ok(children[0].disabled && children.at(-1).disabled);
+  pager.destroy();
+  assert.equal(children.length, 0);
+});
+
 test('themes are scoped and the default is light', () => {
   const mock = () => ({ classList: new Set(), dataset: {} });
   const a = mock(), b = mock();

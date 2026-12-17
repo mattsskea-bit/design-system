@@ -156,7 +156,9 @@ function table() {
       }
       return row;
     }));
-    status.textContent = 'Showing ' + result.start + '–' + result.end + ' of ' + result.total + ' projects';
+    status.textContent = result.total
+      ? 'Showing ' + result.start + '–' + result.end + ' of ' + result.total + ' projects'
+      : 'No projects to display.';
     pagination.update({ page: result.page, pageCount: result.pageCount });
   }
   select.addEventListener('change', () => render(1));
