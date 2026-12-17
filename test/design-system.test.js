@@ -1,7 +1,48 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+import { enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+
+test('header resets on breakpoint changes and keeps focus on visible controls', () => {
+  const media = Object.assign(new EventTarget(), { matches: false });
+  const ownerDocument = { defaultView: { matchMedia: () => media } };
+  const button = Object.assign(new EventTarget(), {
+    setAttribute(name, value) { this[name] = value; },
+    focus() { ownerDocument.activeElement = this; }
+  });
+  const link = { focus() { ownerDocument.activeElement = this; } };
+  const nav = { contains: node => node === link, querySelector: () => link };
+  const header = Object.assign(new EventTarget(), {
+    ownerDocument, dataset: {},
+    querySelector: selector => selector === '.ds-header__toggle' ? button : nav
+  });
+  const cleanup = enhanceHeader(header);
+  function resize(desktop) {
+    media.matches = desktop;
+    media.dispatchEvent(new Event('change'));
+  }
+  function check(open, focused) {
+    assert.equal(nav.hidden, !open);
+    assert.equal(button['aria-expanded'], String(open));
+    assert.equal(ownerDocument.activeElement, focused);
+  }
+  button.focus();
+  check(false, button);
+  button.dispatchEvent(new Event('click'));
+  check(true, button);
+  resize(true);
+  check(true, link);
+  resize(false);
+  check(false, button);
+  button.dispatchEvent(new Event('click'));
+  link.focus();
+  header.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  check(false, button);
+  resize(true);
+  cleanup();
+  resize(false);
+  check(true, link);
+});
 
 const items = Array.from({ length: 100 }, (_, i) => i + 1);
 test('100 rows, ten pages and correct first, middle and last slices', () => {

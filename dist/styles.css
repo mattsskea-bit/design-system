@@ -167,6 +167,10 @@
   font: inherit;
 }
 
+:where(.ds-body, .ds-container, .ds-col, .ds-header, .ds-footer) {
+  overflow-wrap: anywhere;
+}
+
 .ds-body {
   margin: 0;
   min-height: 100dvh;
@@ -180,7 +184,7 @@
 .ds-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(var(--ds-space-sm), 2vw, var(--ds-space-lg));
+  gap: clamp(var(--ds-space-sm), 2vw, var(--ds-space-lg)) min(clamp(var(--ds-space-sm), 2vw, var(--ds-space-lg)), 7%);
 }
 
 .ds-col {
