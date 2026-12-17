@@ -53,6 +53,7 @@
 }
 .ds-progress:indeterminate::-webkit-progress-bar { background: inherit; }
 .ds-progress:indeterminate::-moz-progress-bar { background: transparent; }
+.ds-card, .ds-hero { overflow-wrap: anywhere; }
 .ds-card { display: flex; flex-direction: column; gap: var(--ds-space-control); min-width: 0; overflow: hidden; padding: clamp(var(--ds-space), 2vw, var(--ds-space-lg)); border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); box-shadow: var(--ds-shadow);
   &__image { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: .4rem; }
   &__stat { font-size: 2.3rem; font-weight: 750; line-height: 1; }
@@ -65,7 +66,8 @@
   &--text-top &__content { grid-row: 1; }
   &--text-bottom &__content { grid-row: 2; }
   &--overlay { position: relative; isolation: isolate; background: var(--ds-hero-overlay-bg); color: var(--ds-hero-overlay-text); min-height: 18rem; }
-  &--overlay &__image { grid-area: 1/1; height: 100% !important; max-height: none; }
+  // Keep the original landscape proportion even when the source is portrait.
+  &--overlay &__image { grid-area: 1/1; aspect-ratio: 25 / 14; max-height: none; }
   &--overlay::before { content: ''; grid-area: 1/1; z-index: 1; background: var(--ds-hero-overlay-scrim); }
   &--overlay &__content { grid-area: 1/1; z-index: 2; }
   &--overlay :focus-visible { outline-color: var(--ds-hero-overlay-focus); }
@@ -73,10 +75,13 @@
 }
 @media (min-width: 48rem) {
   .ds-hero--image-left, .ds-hero--image-right { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  // Let a taller text column stretch the image beyond its usual cap.
+  .ds-hero--image-left .ds-hero__image,
+  .ds-hero--image-right .ds-hero__image { min-height: max(12rem, 100%); }
   .ds-hero--image-right .ds-hero__image { grid-column: 2; grid-row: 1; }
   .ds-hero--image-right .ds-hero__content { grid-column: 1; grid-row: 1; }
 }
-@keyframes ds-enter { from { opacity: 0; transform: translateY(.5rem); } to { opacity: 1; transform: none; } }
+@keyframes ds-enter { from { transform: translateY(.5rem); } to { transform: none; } }
 .ds-header { background: var(--ds-surface); border-bottom: 1px solid var(--ds-border);
   &__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-sm); padding-block: .85rem; }
   &__brand { font-weight: 800; color: var(--ds-text) !important; text-decoration: none; }

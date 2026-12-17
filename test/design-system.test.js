@@ -165,6 +165,19 @@ function luminance(hex) {
 }
 function contrast(a,b) { const values = [luminance(a),luminance(b)].sort((x,y) => y-x); return (values[0]+0.05)/(values[1]+0.05); }
 const source = readFileSync(new URL('../src/styles/_tokens.scss', import.meta.url), 'utf8');
+test('hero text and focus contrast survive light and dark imagery', () => {
+  const overlay = Object.fromEntries([...source.matchAll(/--ds-hero-overlay-(\w+):\s*(#[\da-f]+);/gi)]
+    .map(match => [match[1], match[2]]));
+  const [red, green, blue, alpha] = overlay.scrim.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+  for (const image of [0, 255]) {
+    const background = '#' + [red, green, blue].map(channel =>
+      Math.round(image + (channel - image) * alpha / 255).toString(16).padStart(2, '0')
+    ).join('');
+    assert.ok(contrast(overlay.text, background) >= 4.5);
+    assert.ok(contrast(overlay.focus, background) >= 3);
+  }
+});
+
 test('foundations and components use declared design tokens', () => {
   const declared = new Set([...source.matchAll(/(--ds-[\w-]+):/g)].map(match => match[1]));
   for (const file of ['tokens', 'foundations', 'components']) {

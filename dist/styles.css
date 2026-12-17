@@ -640,6 +640,10 @@
   background: transparent;
 }
 
+.ds-card, .ds-hero {
+  overflow-wrap: anywhere;
+}
+
 .ds-card {
   display: flex;
   flex-direction: column;
@@ -708,7 +712,7 @@
 }
 .ds-hero--overlay .ds-hero__image {
   grid-area: 1/1;
-  height: 100% !important;
+  aspect-ratio: 25/14;
   max-height: none;
 }
 .ds-hero--overlay::before {
@@ -732,6 +736,10 @@
   .ds-hero--image-left, .ds-hero--image-right {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .ds-hero--image-left .ds-hero__image,
+  .ds-hero--image-right .ds-hero__image {
+    min-height: max(12rem, 100%);
+  }
   .ds-hero--image-right .ds-hero__image {
     grid-column: 2;
     grid-row: 1;
@@ -743,11 +751,9 @@
 }
 @keyframes ds-enter {
   from {
-    opacity: 0;
     transform: translateY(0.5rem);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
