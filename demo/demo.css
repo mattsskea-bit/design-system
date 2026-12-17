@@ -1,7 +1,6 @@
 .demo-top { background: var(--ds-surface); border-bottom: 1px solid var(--ds-border); }
 .demo-top__inner { min-height: 4.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
-.demo-brand { font-size:1.35rem; font-weight:800; letter-spacing:-.04em; color:var(--ds-text)!important; text-decoration:none; }
-.demo-brand span { color:var(--ds-primary); }
+.demo-brand { display:inline-flex; align-items:center; gap:var(--ds-space-xs); font-size:1.35rem; font-weight:800; letter-spacing:-.04em; color:var(--ds-text)!important; text-decoration:none; }
 .demo-main { padding-block: clamp(1.75rem,5vw,4rem); }
 .demo-intro { max-width: 46rem; margin-bottom: 3rem; }
 .demo-eyebrow { color:var(--ds-primary); font-size:.75rem; font-weight:750; letter-spacing:.11em; margin-bottom:.8rem; }

@@ -1,4 +1,4 @@
-import { setTheme, enhanceThemeToggle, enhanceHeader, enhanceField, enhanceTabs, enhanceDialog, paginate, mountPagination, enhanceFileInput, createSafeFrame } from '../src/index.js';
+import { setTheme, enhanceThemeToggle, enhanceHeader, enhanceBurger, enhanceField, enhanceTabs, enhanceDialog, paginate, mountPagination, enhanceFileInput, createSafeFrame } from '../src/index.js';
 
 let sequence = 0;
 const unique = () => 'ds-example-' + (++sequence);
@@ -16,20 +16,40 @@ const field = (label, type = 'text', attrs = '', hint = '') => {
   const id = unique();
   return '<div class="ds-field"><label class="ds-field__label" for="' + id + '">' + label + '</label><input id="' + id + '" class="ds-field__control" type="' + type + '" aria-describedby="' + id + '-hint" ' + attrs + '><p class="ds-field__hint" id="' + id + '-hint">' + hint + '</p><p class="ds-field__error" id="' + id + '-error" hidden aria-live="polite"></p></div>';
 };
+// Storybook disposes mounted behaviour before replacing a preview.
+const disposers = new WeakMap();
+function track(node, dispose) {
+  disposers.set(node, dispose);
+}
+export function disposePreview(scope) {
+  for (const node of [scope, ...scope.querySelectorAll('*')]) {
+    disposers.get(node)?.();
+    disposers.delete(node);
+  }
+}
 function bindFields(root) {
   root.querySelectorAll('.ds-field__control').forEach(input => {
     const error = input.closest('.ds-field')?.querySelector('.ds-field__error');
-    if (error) enhanceField(input, error);
+    if (error) track(input, enhanceField(input, error).destroy);
   });
+}
+function burgerButton(id, headerToggle = false) {
+  return '<button type="button" class="ds-button ds-button--neutral ds-burger' + (headerToggle ? ' ds-header__toggle' : '') + '" aria-expanded="true" aria-controls="' + id + '"><span class="ds-burger__icon" aria-hidden="true"></span><span>Menu</span></button>';
+}
+function burger() {
+  const id = unique();
+  const root = make('<div class="ds-menu">' + burgerButton(id) + '<nav id="' + id + '" aria-label="Section navigation"><a href="#overview" aria-current="page">Overview</a><a href="#forms">Forms</a></nav></div>');
+  track(root, enhanceBurger(root.firstElementChild));
+  return root;
 }
 function header() {
   const id = unique();
-  const root = make('<header class="ds-header"><div class="ds-container ds-header__inner"><a href="#overview" class="ds-header__brand">Nordic UI</a><button type="button" class="ds-button ds-button--neutral ds-header__toggle" aria-expanded="true" aria-controls="' + id + '">Menu</button><nav class="ds-header__nav" id="' + id + '" aria-label="Example main navigation"><a href="#foundations">Foundations</a><a href="#forms">Forms</a><a href="#content">Content</a></nav></div></header>');
-  enhanceHeader(root.firstElementChild);
+  const root = make('<header class="ds-header"><div class="ds-container ds-header__inner"><a href="#overview" class="ds-header__brand">Nordic UI</a>' + burgerButton(id, true) + '<nav class="ds-header__nav" id="' + id + '" aria-label="Example main navigation"><a href="#foundations" aria-current="page">Foundations</a><a href="#forms">Forms</a><a href="#content">Content</a></nav></div></header>');
+  track(root, enhanceHeader(root.firstElementChild));
   return root;
 }
 function footer() {
-  return make('<footer class="ds-footer"><div class="ds-container ds-grid"><div class="ds-col ds-col--md-6"><strong>Nordic UI</strong><p class="ds-muted">Shared foundations for your next project.</p></div><nav class="ds-col ds-col--md-6 ds-cluster" aria-label="Example footer"><a href="#overview">Overview</a><a href="#forms">Forms</a><a href="#content">Components</a></nav></div></footer>');
+  return make('<footer class="ds-footer"><div class="ds-container ds-grid"><div class="ds-col ds-col--md-6"><strong>Nordic UI</strong><p class="ds-muted">Shared foundations for your next project.</p></div><nav class="ds-col ds-col--md-6 ds-cluster" aria-label="Example footer"><a aria-current="page" href="#overview">Overview</a><a href="#forms">Forms</a><a href="#content">Components</a></nav></div></footer>');
 }
 function grid() {
   return make('<div class="ds-grid demo-grid">' + [12, 6, 6, 4, 4, 4, 3, 3, 3, 3].map(n => '<div class="ds-col ' + (n === 12 ? '' : 'ds-col--sm-6 ') + 'ds-col--lg-' + n + '">' + n + ' / 12</div>').join('') + '</div>');
@@ -39,25 +59,31 @@ function buttons() {
   root.querySelectorAll('button:not(:disabled)').forEach(button => button.addEventListener('click', () => { root.querySelector('[role="status"]').textContent = 'Selected: ' + (button.getAttribute('aria-label') || button.textContent); }));
   return root;
 }
-function inputs() {
-  const root = make('<div class="ds-grid">' + [
-    field('Full name', 'text', 'required autocomplete="name" placeholder="Matthew Skea"', 'Required'),
-    field('Email address', 'email', 'required autocomplete="email" placeholder="name@example.com"', 'Enter a valid email address.'),
-    field('Password', 'password', 'required minlength="8" autocomplete="new-password"', 'At least 8 characters. Demo only.'),
-    field('Telephone', 'tel', 'autocomplete="tel" placeholder="+45 12 34 56 78"', 'Optional international number'),
-    field('Website', 'url', 'placeholder="https://example.com"', 'Optional absolute URL'),
-    field('Search', 'search', 'placeholder="Find a component"'),
-    field('Number', 'number', 'min="1" max="100" value="10"', '1–100'),
-    field('Date', 'date'),
-    field('Time', 'time'),
-    field('Date and time', 'datetime-local'),
-    field('Month', 'month'),
-    field('Week', 'week'),
-    field('Colour', 'color', 'value="#087e68"'),
-    field('Range', 'range', 'min="0" max="100" value="50"'),
-    field('Read-only', 'text', 'readonly value="Reference"'),
-    field('Disabled', 'text', 'disabled value="Disabled"')
-  ].map(html => '<div class="ds-col ds-col--md-6 ds-col--xl-4">' + html + '</div>').join('') + '</div>');
+export function inputs(type) {
+  const fields = [
+    ['Full name', 'text', 'required autocomplete="name" placeholder="Example name"', 'Required'],
+    ['Email address', 'email', 'required autocomplete="email" placeholder="name@example.com"', 'Enter a valid email address.'],
+    ['Password', 'password', 'required minlength="8" autocomplete="new-password"', 'At least 8 characters. Demo only.'],
+    ['Telephone', 'tel', 'autocomplete="tel" placeholder="+45 12 34 56 78"', 'Optional international number'],
+    ['Website', 'url', 'placeholder="https://example.com"', 'Optional absolute URL'],
+    ['Search', 'search', 'placeholder="Find a component"'],
+    ['Number', 'number', 'min="1" max="100" value="10"', '1–100'],
+    ['Date', 'date'],
+    ['Time', 'time'],
+    ['Date and time', 'datetime-local'],
+    ['Month', 'month'],
+    ['Week', 'week'],
+    ['Colour', 'color', 'value="#087e68"'],
+    ['Range', 'range', 'min="0" max="100" value="50"'],
+    ['Read-only', 'text', 'readonly value="Reference"'],
+    ['Disabled', 'text', 'disabled value="Disabled"'],
+  ];
+  if (type) {
+    const root = make(field(...fields.find(entry => entry[1] === type)));
+    bindFields(root);
+    return root;
+  }
+  const root = make('<div class="ds-grid">' + fields.map(entry => '<div class="ds-col ds-col--md-6 ds-col--xl-4">' + field(...entry) + '</div>').join('') + '</div>');
   bindFields(root);
   return root;
 }
@@ -80,6 +106,13 @@ function choices() {
 function switchDemo() {
   return make('<div class="ds-stack"><label class="ds-switch"><input class="ds-switch__input" type="checkbox" role="switch" checked> Notifications</label><label class="ds-switch"><input class="ds-switch__input" type="checkbox" role="switch"> Compact layout</label><label class="ds-switch"><input class="ds-switch__input" type="checkbox" role="switch" disabled> Disabled</label></div>');
 }
+export function configureProgress(bar, caption, label, value, indeterminate) {
+  const percent = Math.max(0, Math.min(100, Number(value) || 0));
+  if (indeterminate) bar.removeAttribute('value');
+  else bar.value = percent;
+  bar.textContent = indeterminate ? '' : percent + '%';
+  caption.textContent = indeterminate ? label : label + ' — ' + percent + '%';
+}
 function progress() {
   const id = unique();
   return make('<div class="ds-stack"><label for="' + id + '">Project completion — 72%</label><progress class="ds-progress" id="' + id + '" max="100" value="72">72%</progress><label for="' + id + '-indeterminate">Processing</label><progress class="ds-progress" id="' + id + '-indeterminate"></progress></div>');
@@ -99,15 +132,20 @@ function validation() {
   return root;
 }
 const cardVariants = ['content', 'media', 'stat', 'action'];
-function cards() {
+export function cards(variantName) {
   const content = {
     content: '<h3>Design foundations</h3><p class="ds-muted">Shared typography, spacing and semantic colour.</p>',
     media: '<img class="ds-card__image" src="' + imageUrl + '" alt="Illustration of Nordic mountains and water"><h3>Nordic landscapes</h3><p class="ds-muted">A visual card with an image.</p>',
     stat: '<h3>Published pages</h3><div class="ds-card__stat">24</div><p class="ds-muted">Across active projects</p>',
     action: '<h3>Start a new project</h3><p class="ds-muted">Create a new page from approved building blocks.</p><div class="ds-card__actions">' + btn('Open example', 'primary') + '</div><p class="ds-status" role="status"></p>'
   };
-  const root = make('<div class="ds-grid">' + cardVariants.map(variant => '<article class="ds-col ds-col--md-6 ds-col--xl-3 ds-card ds-card--' + variant + '">' + content[variant] + '</article>').join('') + '</div>');
-  root.querySelector('button').addEventListener('click', () => { root.querySelector('[role="status"]').textContent = 'Action activated.'; });
+  const root = make('<div class="ds-grid">' + cardVariants.filter(name => !variantName || name === variantName).map(variant => '<article class="ds-col ds-col--md-6 ds-col--xl-3 ds-card ds-card--' + variant + '">' + content[variant] + '</article>').join('') + '</div>');
+  if (variantName) {
+    const card = root.querySelector('article');
+    card.classList.remove('ds-col', 'ds-col--md-6', 'ds-col--xl-3');
+    root.replaceChildren(card);
+  }
+  root.querySelector('button')?.addEventListener('click', () => { root.querySelector('[role="status"]').textContent = 'Action activated.'; });
   return root;
 }
 const heroLabels = { 'image-left': 'Image left', 'image-right': 'Image right', 'text-top': 'Text above image', 'text-bottom': 'Text below image', overlay: 'Text over image' };
@@ -119,12 +157,17 @@ function hero(variant) {
   root.querySelector('button').addEventListener('click', () => { root.querySelector('[role="status"]').textContent = 'Example action activated.'; });
   return root;
 }
-function files() {
+function files(multiple = false) {
   const id = unique();
   const root = make('<div class="ds-field"><label class="ds-field__label" for="' + id + '">Choose a document</label><input class="ds-field__control" id="' + id + '" type="file" accept=".pdf,.png,.jpg,.jpeg" aria-describedby="' + id + '-hint ' + id + '-status"><p class="ds-field__hint" id="' + id + '-hint">PDF, PNG or JPEG up to 5 MiB. No files are uploaded.</p><p id="' + id + '-status" class="ds-status" role="status">No file selected.</p>' + btn('Clear selection', 'cancel') + '</div>');
   const input = root.querySelector('input');
   const status = root.querySelector('[role="status"]');
-  enhanceFileInput(input, status, { maxBytes: 5 * 1024 * 1024, types: ['application/pdf', 'image/png', 'image/jpeg'] });
+  if (multiple) {
+    input.multiple = true;
+    root.querySelector('label').textContent = 'Choose documents';
+    root.querySelector('.ds-field__hint').textContent = 'PDF, PNG or JPEG up to 5 MiB per file. No files are uploaded.';
+  }
+  track(root, enhanceFileInput(input, status, { maxBytes: 5 * 1024 * 1024, types: ['application/pdf', 'image/png', 'image/jpeg'] }));
   root.querySelector('button').addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('change')); });
   return root;
 }
@@ -136,17 +179,26 @@ function frame() {
 function breadcrumbs() {
   return make('<nav aria-label="Example breadcrumb"><ol class="ds-breadcrumb"><li class="ds-breadcrumb__item"><a href="#overview">Home</a></li><li class="ds-breadcrumb__item"><a href="#content">Components</a></li><li class="ds-breadcrumb__item"><span aria-current="page">Breadcrumbs</span></li></ol></nav>');
 }
+export function projectPage(records, search, page, size) {
+  const term = search.trim().toLowerCase();
+  const filtered = records.filter(record => Object.values(record).some(value => String(value).toLowerCase().includes(term)));
+  return paginate(filtered, page, size);
+}
 function table() {
   const records = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, title: 'Project ' + String(i + 1).padStart(3, '0'), type: ['Website', 'Application', 'CMS'][i % 3], state: i % 4 === 0 ? 'Draft' : 'Published' }));
   const id = unique();
   const root = make('<div class="ds-stack"><div class="ds-cluster"><label for="' + id + '">Rows per page</label><select class="ds-field__control demo-page-size" id="' + id + '"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select><p class="ds-status" role="status"></p></div><div class="ds-table-wrap" role="region" aria-label="Scrollable project table" tabindex="0"><table class="ds-table"><caption>Sample projects</caption><thead><tr><th scope="col">ID</th><th scope="col">Project</th><th scope="col">Type</th><th scope="col">Status</th></tr></thead><tbody></tbody></table></div><nav class="ds-pagination" aria-label="Project pagination"></nav></div>');
+  const searchField = make(field('Search projects', 'search', '', 'Search ID, project, type or status.'));
+  root.firstElementChild.prepend(searchField);
+  bindFields(searchField);
+  const search = searchField.querySelector('input');
   const select = root.querySelector('select');
   const tbody = root.querySelector('tbody');
   const status = root.querySelector('[role="status"]');
   const nav = root.querySelector('nav');
   const pagination = mountPagination(nav, { page: 1, pageCount: 10, onChange: render });
   function render(page) {
-    const result = paginate(records, page, Number(select.value));
+    const result = projectPage(records, search.value, page, Number(select.value));
     tbody.replaceChildren(...result.items.map(record => {
       const row = document.createElement('tr');
       for (const value of Object.values(record)) {
@@ -161,20 +213,23 @@ function table() {
       : 'No projects to display.';
     pagination.update({ page: result.page, pageCount: result.pageCount });
   }
+  track(nav, pagination.destroy);
+  search.addEventListener('input', () => render(1));
   select.addEventListener('change', () => render(1));
   render(1);
   return root;
 }
 function dialog() {
   const id = unique();
-  const root = make(btn('Open dialog', 'primary', 'aria-haspopup="dialog"') + '<dialog class="ds-dialog" aria-labelledby="' + id + '" aria-describedby="' + id + '-description"><h2 id="' + id + '">Confirm changes</h2><p id="' + id + '-description">This is a native modal; Escape closes it and focus returns.</p><div class="ds-cluster">' + btn('Cancel', 'cancel', 'data-ds-close autofocus') + btn('Confirm', 'primary', 'data-ds-close') + '</div></dialog>');
-  enhanceDialog(root.querySelector('button'), root.querySelector('dialog'));
+  const root = make(btn('Open dialog', 'primary', 'aria-haspopup="dialog"') + '<dialog class="ds-dialog" aria-labelledby="' + id + '" aria-describedby="' + id + '-description">' + btn('×', 'icon', 'aria-label="Close dialog" data-ds-close') + '<h2 id="' + id + '">Confirm changes</h2><p id="' + id + '-description">This is a native modal; Escape closes it and focus returns.</p><div class="ds-cluster">' + btn('Cancel', 'cancel', 'data-ds-close autofocus') + btn('Confirm', 'primary', 'data-ds-close') + '</div></dialog>');
+  root.querySelector('dialog button').classList.add('ds-dialog__close');
+  track(root, enhanceDialog(root.querySelector('button'), root.querySelector('dialog')));
   return root;
 }
 function tabs() {
   const id = unique();
   const root = make('<div class="ds-tabs" role="tablist" aria-label="Project information">' + ['Overview', 'Details', 'Activity'].map((label, i) => '<button type="button" class="ds-button ds-button--text ds-tabs__tab" role="tab" id="' + id + '-tab-' + i + '" aria-controls="' + id + '-panel-' + i + '" aria-selected="' + (i === 0) + '">' + label + '</button>').join('') + '</div>' + ['Project overview and summary.', 'Project information and metadata.', 'Recent changes and activity.'].map((label,i) => '<div role="tabpanel" tabindex="0" id="' + id + '-panel-' + i + '" aria-labelledby="' + id + '-tab-' + i + '">' + label + '</div>').join(''));
-  enhanceTabs(root);
+  track(root, enhanceTabs(root));
   return root;
 }
 function accordion() {
@@ -223,8 +278,8 @@ function body() {
 
 export const catalog = [
   ['foundations','Body & tokens',body], ['foundations','Responsive grid',grid],
-  ['navigation','Header',header], ['navigation','Footer',footer], ['navigation','Breadcrumbs',breadcrumbs],
-  ['forms','Buttons',buttons], ['forms','Inputs',inputs], ['forms','Textarea',textarea], ['forms','Select',select], ['forms','Checkbox & radio',choices], ['forms','Switch dial',switchDemo], ['forms','Progress bar',progress], ['forms','Validation form',validation], ['forms','File upload',files],
+  ['navigation','Header',header], ['navigation','Burger menu',burger], ['navigation','Footer',footer], ['navigation','Breadcrumbs',breadcrumbs],
+  ['forms','Buttons',buttons], ['forms','Inputs',inputs], ['forms','Textarea',textarea], ['forms','Select',select], ['forms','Checkbox & radio',choices], ['forms','Switch dial',switchDemo], ['forms','Progress bar',progress], ['forms','Validation form',validation], ['forms','File upload',files], ['forms','Multiple files',() => files(true)],
   ['content','Four card variants',cards], ...Object.keys(heroLabels).map(variant => ['content','Hero · ' + heroLabels[variant], () => hero(variant)]), ['content','Sandboxed iframe',frame],
   ['data','Table & pagination',table], ['feedback','Alerts',alerts], ['feedback','Modal dialog',dialog], ['feedback','Tabs',tabs], ['feedback','Accordion',accordion], ['feedback','Loading spinner',spinner]
 ];
@@ -243,11 +298,6 @@ export function preview(title, render, theme = 'light') {
   content.className = 'demo-preview__content';
   content.append(render());
   scope.append(heading, content);
-  enhanceThemeToggle(scope, toggle.querySelector('input'));
+  track(scope, enhanceThemeToggle(scope, toggle.querySelector('input')));
   return scope;
-}
-export function story(title) {
-  const item = catalog.find(entry => entry[1] === title);
-  if (!item) throw new Error('Unknown component: ' + title);
-  return { render: (_args, context) => preview(item[1], item[2], context?.globals?.theme || 'light') };
 }

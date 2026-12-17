@@ -50,5 +50,14 @@ Serve the host and embedded content over HTTPS in production. Pass a non-empty t
 
 The host must enforce a Content-Security-Policy response header. Set [frame-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-src) to the approved HTTPS origins, or use `frame-src 'self'` for same-origin content only. Use `frame-src 'none'` when no embeds are needed. Avoid wildcard origins. Keep the empty sandbox and `no-referrer` policy. The helper checks the initial URL only. Review redirects and all content on each trusted origin, and restrict the embedded document's own resource loads with its own CSP.
 
+## Storybook and interactive examples
+
+The MSS Design System manager uses a light theme. Each preview retains an independent theme. Docs show one canvas per story with static API tables, defaults and HTML from the rendered example. Live Controls are available in individual stories. Saving arguments to source from the UI is disabled for factory-generated stories. Initialise the corresponding behaviour after inserting markup. When replacing a preview, dispose listeners and close its dialog. Use bundled images and in-page fragment links in controls.
+
+- Use `enhanceBurger(root)` on a .ds-menu containing a .ds-burger button and nav with matching aria-controls and id. Below 48rem the disclosure starts closed. Escape restores focus. Header enhancement uses the same behaviour. Current links use aria-current="page".
+- Table search matches any field in the 100 synthetic rows before pagination. Changing the query or page size resets to page one. Single and multiple local file examples share the 5 MiB limit per file.
+- Dialog dismissal requires a close action, Escape or an outside press and release. Keep a labelled dialog, description, initial focus and native modal isolation. Feedback messages persist until dismissed.
+- Optional hero entrances follow placement. Dialog and accordion transitions progressively enhance native behaviour. Validation state changes immediately. Reduced motion removes movement. The Modular logo uses the static SVG as favicon and the animated fragment for branding.
+
 ## Release gate
 Check both themes and all viewport widths; keyboard and screen-reader smoke tests; axe findings addressed; colour pairs meet applicable contrast thresholds; reduced motion; no horizontal page overflow except deliberate scroll regions; validation and navigation states; install tarball into minimal Vue and React apps; CI pass; locked dependencies; review npm identity/license. This alpha has source and compiled bundle, not a signed-off production release.

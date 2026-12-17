@@ -1,11 +1,17 @@
 # Alpha QA checklist
 
-## Verified in preparation
+## Historical preparation notes
 - JavaScript unit tests: pagination, theme scopes, file limits, iframe URL allowlist, essential text/button/control/focus colour contrast pairs in both themes.
 - SCSS compiled using a locally available Sass installation.
 - Source/compiled ES modules can be syntax-checked; local gallery server responds.
 - Storybook dependencies and executable browser unavailable during preparation: interactive rendering, Storybook build, lint and manual WCAG checks remain to be run locally.
 - No npm release, GitHub setup or live service.
+
+## DS-08.1 owner review
+
+- [ ] Compare the light manager, independent component themes, live controls and HTML snippets. Check multiple previews for repeated IDs or stale listeners after editing args.
+- [ ] Review the Modular logo, static favicon, transitions, long content, keyboard and reduced motion in Chrome, Safari and Firefox.
+- [ ] Verify menu controls and active links, backdrop versus inside clicks, validation announcements, multiple-file errors and clearing search on a later page. Use synthetic data only.
 
 ## Local review before release
 
