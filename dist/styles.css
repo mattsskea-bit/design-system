@@ -883,6 +883,10 @@
   margin: 0;
 }
 
+.ds-alert, .ds-dialog, .ds-tabs, .ds-tabs ~ [role=tabpanel], .ds-accordion {
+  overflow-wrap: anywhere;
+}
+
 .ds-alert {
   padding: 0.9rem var(--ds-space);
   border: 1px solid var(--ds-border);
@@ -910,6 +914,11 @@
   background: var(--ds-surface);
   color: var(--ds-text);
   box-shadow: var(--ds-shadow);
+}
+
+:root:has(.ds-dialog:modal) {
+  overflow: hidden !important;
+  scrollbar-gutter: stable;
 }
 
 .ds-dialog::backdrop {

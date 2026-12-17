@@ -2,7 +2,31 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { catalog } from '../demo/catalog.js';
-import { enhanceField, enhanceFileInput, enhanceHeader, mountPagination, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl, createSafeFrame } from '../src/index.js';
+import { enhanceDialog, enhanceField, enhanceFileInput, enhanceHeader, mountPagination, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl, createSafeFrame } from '../src/index.js';
+
+test('dialog remembers its trigger, starts long content at the top and removes listeners', () => {
+  const doc = { activeElement: null };
+  const opener = Object.assign(new EventTarget(), { focus() { doc.activeElement = this; } });
+  const dialog = Object.assign(new EventTarget(), {
+    ownerDocument: doc, scrollTop: 300, scrollHeight: 600, clientHeight: 300,
+    showModal() { this.returnFocus = doc.activeElement; this.open = true; },
+    focus() { doc.activeElement = this; },
+    close() { this.open = false; doc.activeElement = this.returnFocus; }
+  });
+  const destroy = enhanceDialog(opener, dialog);
+  opener.dispatchEvent(new Event('click'));
+  assert.equal(dialog.returnFocus, opener);
+  assert.equal(dialog.scrollTop, 0);
+  assert.equal(doc.activeElement, dialog);
+  dialog.scrollTop = 100;
+  opener.dispatchEvent(new Event('click'));
+  assert.equal(dialog.scrollTop, 100);
+  destroy();
+  assert.equal(dialog.open, false);
+  assert.equal(doc.activeElement, opener);
+  opener.dispatchEvent(new Event('click'));
+  assert.equal(dialog.open, false);
+});
 
 test('button and progress examples expose native actions and states', () => {
   // Capture the static markup before any browser interactions.
@@ -313,5 +337,6 @@ for (const theme of ['light','dark']) {
     }
     assert.ok(contrast(tokens.primary,tokens['on-primary']) >= 4.5, 'Primary button');
     assert.ok(contrast(tokens.danger,tokens['on-danger']) >= 4.5, 'Destructive button');
+    assert.ok(contrast(tokens.primary,tokens.bg) >= 4.5, 'Selected feedback tab');
   });
 }

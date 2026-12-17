@@ -129,15 +129,31 @@ export function enhanceTabs(root) {
 export function enhanceDialog(opener, dialog) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  let returnTo = opener;
   opener.addEventListener('click', () => {
-    returnTo = dialog.ownerDocument.activeElement;
-    if (!dialog.open) dialog.showModal();
+    if (dialog.open) return;
+    // Let the native dialog restore focus even when a pointer click didn't focus the trigger.
+    opener.focus({ preventScroll: true });
+    dialog.showModal();
+    if (dialog.scrollHeight > dialog.clientHeight) {
+      dialog.focus();
+      dialog.scrollTop = 0;
+    }
+  }, options);
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' || event.defaultPrevented || !dialog.matches(':modal')) return;
+    const stops = Array.from(dialog.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex], [contenteditable]'))
+      .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') &&
+        el.getClientRects().length && dialog.ownerDocument.defaultView.getComputedStyle(el).visibility === 'visible');
+    const first = stops[0];
+    const last = stops.at(-1);
+    if (!first || event.target === dialog || event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   }, options);
   dialog.addEventListener('click', event => {
     if (event.target.closest('[data-ds-close]')) dialog.close();
   }, options);
-  dialog.addEventListener('close', () => returnTo?.focus(), options);
   return () => { if (dialog.open) dialog.close(); controller.abort(); };
 }
 

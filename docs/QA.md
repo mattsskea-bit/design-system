@@ -15,6 +15,8 @@
 - [ ] Toggle each component dark/light; review nested dark scope on a light page. Test system theme explicitly.
 - [ ] Verify keyboard sequence and visible focus using Tab/Shift+Tab; no positive tabindex. Open/close mobile menu with Enter/Escape. Test tabs with arrow keys/Home/End.
 - [ ] Open modal, test native focus containment, Escape and focus restoration.
+- [ ] DS-08 — With NVDA or VoiceOver, verify the dialog name and description, long-content reading order, return focus and inactive background. Confirm each alert severity and dismissal label is clear, status updates are announced once and the spinner has one loading message.
+- [ ] In Safari and Firefox and on physical touch devices, check dialog scrolling without background movement, scroll restoration, visible focus, alert dismissal, tabs and accordion at 200% zoom. Review forced colours and reduced motion.
 - [ ] Try invalid email, missing required field, short text, then correction and reset. Verify accessible labels, error descriptions and announcements.
   - [ ] DS-04.1 final release check with NVDA or VoiceOver. Confirm labels, hints and errors are announced and stale errors disappear after correction or reset.
   - [ ] In Safari and Firefox, verify native input constraints, invalid submission, correction, reset and the textarea limit and counter.

@@ -167,7 +167,7 @@ function table() {
 }
 function dialog() {
   const id = unique();
-  const root = make(btn('Open dialog', 'primary', 'aria-haspopup="dialog"') + '<dialog class="ds-dialog" aria-labelledby="' + id + '"><h2 id="' + id + '">Confirm changes</h2><p>This is a native modal; Escape closes it and focus returns.</p><div class="ds-cluster">' + btn('Cancel', 'cancel', 'data-ds-close autofocus') + btn('Confirm', 'primary', 'data-ds-close') + '</div></dialog>');
+  const root = make(btn('Open dialog', 'primary', 'aria-haspopup="dialog"') + '<dialog class="ds-dialog" aria-labelledby="' + id + '" aria-describedby="' + id + '-description"><h2 id="' + id + '">Confirm changes</h2><p id="' + id + '-description">This is a native modal; Escape closes it and focus returns.</p><div class="ds-cluster">' + btn('Cancel', 'cancel', 'data-ds-close autofocus') + btn('Confirm', 'primary', 'data-ds-close') + '</div></dialog>');
   enhanceDialog(root.querySelector('button'), root.querySelector('dialog'));
   return root;
 }
@@ -181,7 +181,38 @@ function accordion() {
   return make('<div class="ds-stack"><details class="ds-accordion" open><summary>What is included?</summary><p>Accessible native components and shared theme tokens.</p></details><details class="ds-accordion"><summary>Can I use a keyboard?</summary><p>Yes. Tab to the summary and press Enter or Space.</p></details></div>');
 }
 function alerts() {
-  return make('<div class="ds-stack"><div class="ds-alert"><strong>Information:</strong> Unsaved changes stay in this preview.</div><div class="ds-alert ds-alert--success"><strong>Success:</strong> The changes were saved.</div><div class="ds-alert ds-alert--warning"><strong>Warning:</strong> Review your selection.</div><div class="ds-alert ds-alert--error"><strong>Error:</strong> Check the required fields.</div></div>');
+  const root = make('<div class="ds-stack"></div>');
+  const stack = root.firstElementChild;
+  for (const [severity, message] of [
+    ['Information', 'Unsaved changes stay in this preview.'],
+    ['Success', 'The changes were saved.'],
+    ['Warning', 'Review your selection.'],
+    ['Error', 'Check the required fields.']
+  ]) {
+    const item = document.createElement('div');
+    item.className = 'ds-alert ds-cluster';
+    if (severity !== 'Information') item.classList.add('ds-alert--' + severity.toLowerCase());
+    const text = document.createElement('div');
+    text.setAttribute('role', severity === 'Error' ? 'alert' : 'status');
+    const label = document.createElement('strong');
+    label.textContent = severity + ': ';
+    text.append(label, message);
+    const dismiss = make(btn('Dismiss', 'text')).firstElementChild;
+    dismiss.setAttribute('aria-label', 'Dismiss ' + severity.toLowerCase() + ' message');
+    dismiss.addEventListener('click', () => {
+      const sibling = item.nextElementSibling || item.previousElementSibling;
+      item.remove();
+      if (sibling) sibling.querySelector('button').focus();
+      else {
+        stack.textContent = 'All messages dismissed.';
+        stack.tabIndex = -1;
+        stack.focus();
+      }
+    }, { once: true });
+    item.append(text, dismiss);
+    stack.append(item);
+  }
+  return root;
 }
 function spinner() {
   return make('<div class="ds-cluster" role="status"><span class="ds-spinner" aria-hidden="true"></span> Loading example…</div>');
