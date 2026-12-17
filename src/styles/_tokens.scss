@@ -37,8 +37,17 @@
   --ds-warning: #ffd078;
   --ds-shadow: 0 6px 24px #0005;
 }
+// Shared fallback for browsers where ::backdrop does not inherit custom properties.
+$dialog-backdrop: #07101cb0;
+
 :where(.ds-root) {
   @include light;
+  --ds-button-hover-overlay: #0000000d;
+  --ds-hero-overlay-bg: #0b111c;
+  --ds-hero-overlay-scrim: #07101cc4;
+  --ds-hero-overlay-text: #fff;
+  --ds-hero-overlay-focus: #fff;
+  --ds-dialog-backdrop: #{$dialog-backdrop};
   --ds-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ds-radius: .75rem;
   --ds-space: 1rem;
