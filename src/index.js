@@ -150,9 +150,16 @@ export function paginate(items, page = 1, pageSize = 10) {
   return { items: items.slice(start, start + pageSize), page: currentPage, pageSize, pageCount, total, start: total ? start + 1 : 0, end: Math.min(start + pageSize, total) };
 }
 
-export function paginationTokens(page, pageCount) {
+function boundedPage(page, pageCount) {
   if (!Number.isSafeInteger(pageCount) || pageCount < 1 || !Number.isSafeInteger(page)) throw new TypeError('Invalid pagination values');
-  page = Math.min(pageCount, Math.max(1, page));
+  return Math.min(pageCount, Math.max(1, page));
+}
+
+export function paginationTokens(page, pageCount) {
+  return pageTokens(boundedPage(page, pageCount), pageCount);
+}
+
+function pageTokens(page, pageCount) {
   const pages = Array.from({ length: Math.min(pageCount, 7) }, (_, i) => i + 1);
   if (pageCount <= 7) return pages;
   if (page <= 4) return [1, 2, 3, 4, 5, 'end-gap', pageCount];
@@ -165,8 +172,8 @@ export function mountPagination(nav, { page = 1, pageCount = 1, onChange = () =>
   const doc = nav.ownerDocument;
   let state = { page, pageCount };
   function render(next = state, focusKey) {
-    state = next;
-    const tokens = paginationTokens(state.page, state.pageCount);
+    state = { page: boundedPage(next.page, next.pageCount), pageCount: next.pageCount };
+    const tokens = pageTokens(state.page, state.pageCount);
     nav.replaceChildren();
     function button(label, destination, key, disabled = false, current = false) {
       const el = doc.createElement('button');

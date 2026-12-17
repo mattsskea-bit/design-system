@@ -20,6 +20,7 @@
   - [ ] In Safari and Firefox, verify native input constraints, invalid submission, correction, reset and the textarea limit and counter.
   - [ ] On a physical phone or tablet, check touch targets, native pickers and field visibility with the on-screen keyboard open in both themes.
 - [ ] Table: page 1 shows rows 1–10, last shows 91–100; change page size to 20, test ellipses, previous/next and focus retention.
+- [ ] DS-07 — With NVDA or VoiceOver, confirm the table caption, column headers, range updates, current page and breadcrumb location are announced. Check focus at both pagination boundaries, forced-colour visibility and touch scrolling within the table on a narrow device.
 - [ ] File picker: clear selection, oversized and unsupported type; never submits or uploads.
 - [ ] Check iframe title, sandbox, local destination, and failure behaviour.
 - [ ] Review all hero/card layouts at all widths; test prefers-reduced-motion and contrast of actual rendered state.
