@@ -28,6 +28,7 @@
   &__control[aria-invalid="true"] { border-color: var(--ds-danger); }
   &__control::placeholder { color: var(--ds-muted); }
   &__control:disabled { background: var(--ds-raised); }
+  &__control[type="range"] { margin-inline: 0; }
   textarea#{&}__control { min-height: 7rem; resize: vertical; }
 }
 .ds-choice { display: flex; gap: var(--ds-space-control); align-items: center; min-height: 44px; cursor: pointer; }

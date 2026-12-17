@@ -16,6 +16,9 @@
 - [ ] Verify keyboard sequence and visible focus using Tab/Shift+Tab; no positive tabindex. Open/close mobile menu with Enter/Escape. Test tabs with arrow keys/Home/End.
 - [ ] Open modal, test native focus containment, Escape and focus restoration.
 - [ ] Try invalid email, missing required field, short text, then correction and reset. Verify accessible labels, error descriptions and announcements.
+  - [ ] DS-04.1 final release check with NVDA or VoiceOver. Confirm labels, hints and errors are announced and stale errors disappear after correction or reset.
+  - [ ] In Safari and Firefox, verify native input constraints, invalid submission, correction, reset and the textarea limit and counter.
+  - [ ] On a physical phone or tablet, check touch targets, native pickers and field visibility with the on-screen keyboard open in both themes.
 - [ ] Table: page 1 shows rows 1–10, last shows 91–100; change page size to 20, test ellipses, previous/next and focus retention.
 - [ ] File picker: clear selection, oversized and unsupported type; never submits or uploads.
 - [ ] Check iframe title, sandbox, local destination, and failure behaviour.
