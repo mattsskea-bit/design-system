@@ -1,9 +1,9 @@
 :where(.ds-root, .ds-root *, .ds-root *::before, .ds-root *::after) { box-sizing: border-box; }
 :where(.ds-root [hidden]) { display: none !important; }
 :where(.ds-root) {
-  h1, h2, h3, h4 { line-height: 1.2; margin-block: 0 .65em; overflow-wrap: anywhere; }
-  h1 { font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: -.04em; }
-  h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); letter-spacing: -.025em; }
+  h1, h2, h3, h4 { line-height: var(--ds-leading-heading); margin-block: 0 .65em; overflow-wrap: anywhere; }
+  h1 { font-size: var(--ds-font-size-display); letter-spacing: var(--ds-tracking-display); }
+  h2 { font-size: var(--ds-font-size-heading); letter-spacing: var(--ds-tracking-heading); }
   p { margin-block: 0 1em; overflow-wrap: anywhere; }
   a { color: var(--ds-secondary); text-underline-offset: .2em; }
   :focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
@@ -11,8 +11,8 @@
   button, input, select, textarea { font: inherit; }
 }
 .ds-body { margin: 0; min-height: 100dvh; }
-.ds-container { width: min(100% - 2rem, var(--ds-container)); margin-inline: auto; }
-.ds-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.5rem); }
+.ds-container { width: min(100% - var(--ds-space-xl), var(--ds-container)); margin-inline: auto; }
+.ds-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(var(--ds-space-sm), 2vw, var(--ds-space-lg)); }
 .ds-col { min-width: 0; grid-column: span 12; }
 @for $i from 1 through 12 { .ds-col--#{$i} { grid-column: span $i; } }
 @each $name, $width in (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem) {
@@ -21,8 +21,8 @@
   }
 }
 .ds-stack { display: grid; gap: var(--ds-space); min-width: 0; }
-.ds-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-width: 0; }
+.ds-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-sm); min-width: 0; }
 .ds-muted { color: var(--ds-muted); }
 .ds-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.ds-skip { position: absolute; inset: .5rem auto auto .5rem; transform: translateY(-200%); padding: .75rem; z-index: 20; background: var(--ds-surface); }
+.ds-skip { position: absolute; inset: var(--ds-space-xs) auto auto var(--ds-space-xs); transform: translateY(-200%); padding: var(--ds-space-sm); z-index: 20; background: var(--ds-surface); }
 .ds-skip:focus { transform: none; }

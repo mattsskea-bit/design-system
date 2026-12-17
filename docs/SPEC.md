@@ -10,6 +10,25 @@ Reusable, standalone vanilla HTML, JavaScript ES modules, SCSS and BEM design sy
 - Control-border in light theme is slightly darker than original planning palette, to support contrast on all surfaces. No decorative colours are used for essential text except when contrast is tested.
 - All components responsive: phone, tablet, desktop. Native semantics, keyboard interaction, reduced-motion and WCAG 2.2 AA target.
 
+## Reusable token scales
+
+Both themes share these defaults on each `.ds-root`. The table lists names after the `--ds-` prefix.
+
+| Scale | Tokens and defaults |
+| --- | --- |
+| Spacing | `space-compact` .35rem, `space-tight` .4rem, `space-xs` .5rem, `space-control` .65rem, `space-sm` .75rem, `space-inset` .8rem, `space` 1rem, `space-lg` 1.5rem, `space-xl` 2rem |
+| Font size | `font-size-small` .875rem, `font-size-body` 1rem, `font-size-heading` 1.4–2rem at 2.5vw, `font-size-display` 2–3.25rem at 4vw |
+| Weight | `weight-regular` 400, `weight-emphasis` 650, `weight-bold` 700 |
+| Line height | `leading-heading` 1.2, `leading-control` 1.3, `leading-body` 1.6 |
+| Letter spacing | `tracking-heading` -.025em, `tracking-display` -.04em |
+| Radius | `radius-sm` .5rem, `radius` .75rem, `radius-round` 50% |
+| Duration | `motion` 160ms, `motion-enter` 350ms, `motion-spin` .85s |
+| Easing | `ease` cubic-bezier(.2,.8,.2,1), `ease-linear` linear |
+
+Use `gap: var(--ds-space-sm)` for a cluster and `padding: var(--ds-space)` for a standard inset. Override individual properties on the relevant root. Existing `--ds-space`, `--ds-radius` and `--ds-motion` remain independent defaults. Changing `--ds-space` now affects all standard insets and gaps.
+
+Pair `var(--ds-motion)` with `var(--ds-ease)` for transitions. Reduced motion sets all three durations to zero and disables hero and spinner animations.
+
 ## Component contracts
 | Group | Included |
 |---|---|
