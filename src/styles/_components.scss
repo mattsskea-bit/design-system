@@ -113,12 +113,15 @@
   &__page[aria-current="page"] { background: var(--ds-primary); color: var(--ds-on-primary); border-color: transparent; }
 }
 .ds-status { color: var(--ds-muted); margin: 0; }
+.ds-alert, .ds-dialog, .ds-tabs, .ds-tabs ~ [role="tabpanel"], .ds-accordion { overflow-wrap: anywhere; }
 .ds-alert { padding: .9rem var(--ds-space); border: 1px solid var(--ds-border); border-inline-start: 4px solid var(--ds-secondary); border-radius: var(--ds-radius-sm); background: var(--ds-surface);
   &--success { border-inline-start-color: var(--ds-success); }
   &--warning { border-inline-start-color: var(--ds-warning); }
   &--error { border-inline-start-color: var(--ds-danger); }
 }
 .ds-dialog { width: min(32rem, calc(100% - var(--ds-space-xl))); max-height: calc(100% - var(--ds-space-xl)); overflow: auto; padding: var(--ds-space-lg); border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow); }
+// Keep the page width stable and release the lock even if the dialog is removed.
+:root:has(.ds-dialog:modal) { overflow: hidden !important; scrollbar-gutter: stable; }
 .ds-dialog::backdrop { background: var(--ds-dialog-backdrop, tokens.$dialog-backdrop); }
 .ds-tabs { display: flex; flex-wrap: wrap; gap: var(--ds-space-tight); border-bottom: 1px solid var(--ds-border); margin-bottom: var(--ds-space);
   &__tab[aria-selected="true"] { color: var(--ds-primary); border-bottom: 3px solid var(--ds-primary); }
