@@ -10,9 +10,16 @@
   img { max-inline-size: 100%; block-size: auto; }
   button, input, select, textarea { font: inherit; }
 }
+:where(.ds-body, .ds-container, .ds-col, .ds-header, .ds-footer) { overflow-wrap: anywhere; }
 .ds-body { margin: 0; min-height: 100dvh; }
 .ds-container { width: min(100% - var(--ds-space-xl), var(--ds-container)); margin-inline: auto; }
-.ds-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(var(--ds-space-sm), 2vw, var(--ds-space-lg)); }
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  // Keep the eleven gutters within narrow containers at high zoom.
+  $gap: clamp(var(--ds-space-sm), 2vw, var(--ds-space-lg));
+  gap: $gap min($gap, 7%);
+}
 .ds-col { min-width: 0; grid-column: span 12; }
 @for $i from 1 through 12 { .ds-col--#{$i} { grid-column: span $i; } }
 @each $name, $width in (sm: 36rem, md: 48rem, lg: 62rem, xl: 75rem) {

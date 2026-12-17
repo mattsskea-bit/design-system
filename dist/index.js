@@ -24,6 +24,13 @@ export function enhanceHeader(header) {
     button.setAttribute('aria-expanded', String(!nav.hidden));
   }
   function toggle() { expanded = !expanded; sync(); }
+  function resize() {
+    const active = header.ownerDocument.activeElement;
+    expanded = false;
+    sync();
+    if (!media.matches && nav.contains(active)) button.focus();
+    if (media.matches && active === button) nav.querySelector('a[href]')?.focus();
+  }
   function escape(event) {
     if (event.key === 'Escape' && !media.matches && expanded) {
       expanded = false;
@@ -34,12 +41,12 @@ export function enhanceHeader(header) {
   header.dataset.enhanced = '';
   button.addEventListener('click', toggle);
   header.addEventListener('keydown', escape);
-  media.addEventListener('change', sync);
+  media.addEventListener('change', resize);
   sync();
   return () => {
     button.removeEventListener('click', toggle);
     header.removeEventListener('keydown', escape);
-    media.removeEventListener('change', sync);
+    media.removeEventListener('change', resize);
     delete header.dataset.enhanced;
     nav.hidden = false;
     button.setAttribute('aria-expanded', 'true');
