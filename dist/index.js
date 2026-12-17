@@ -16,8 +16,12 @@ export function enhanceHeader(header) {
   const button = header.querySelector('.ds-header__toggle');
   const nav = header.querySelector('.ds-header__nav');
   if (!button || !nav) throw new TypeError('Header requires toggle and navigation');
-  const view = header.ownerDocument.defaultView;
-  const media = view.matchMedia('(min-width: 48rem)');
+  return enhanceBurger(header, button, nav);
+}
+
+export function enhanceBurger(root, button = root.querySelector('.ds-burger'), nav = root.querySelector('nav')) {
+  if (!button || !nav) throw new TypeError('Burger requires a toggle and navigation');
+  const media = root.ownerDocument.defaultView.matchMedia('(min-width: 48rem)');
   let expanded = false;
   function sync() {
     nav.hidden = !media.matches && !expanded;
@@ -25,7 +29,7 @@ export function enhanceHeader(header) {
   }
   function toggle() { expanded = !expanded; sync(); }
   function resize() {
-    const active = header.ownerDocument.activeElement;
+    const active = root.ownerDocument.activeElement;
     expanded = false;
     sync();
     if (!media.matches && nav.contains(active)) button.focus();
@@ -38,16 +42,16 @@ export function enhanceHeader(header) {
       button.focus();
     }
   }
-  header.dataset.enhanced = '';
+  root.dataset.enhanced = '';
   button.addEventListener('click', toggle);
-  header.addEventListener('keydown', escape);
+  root.addEventListener('keydown', escape);
   media.addEventListener('change', resize);
   sync();
   return () => {
     button.removeEventListener('click', toggle);
-    header.removeEventListener('keydown', escape);
+    root.removeEventListener('keydown', escape);
     media.removeEventListener('change', resize);
-    delete header.dataset.enhanced;
+    delete root.dataset.enhanced;
     nav.hidden = false;
     button.setAttribute('aria-expanded', 'true');
   };
@@ -61,12 +65,31 @@ export function enhanceField(control, error) {
   control.setAttribute('aria-describedby', [...new Set([...(previous || '').split(/\s+/).filter(Boolean), error.id])].join(' '));
   let touched = false;
   let destroyed = false;
+  let fading;
+  function clearError() {
+    if (!error.hidden && error.textContent && error.animate && control.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      fading?.remove();
+      const copy = error.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.removeAttribute('aria-live');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.classList.add('ds-field__error--leaving');
+      error.after(copy);
+      fading = copy;
+      Promise.allSettled(copy.getAnimations().map(animation => animation.finished)).then(() => copy.remove());
+    }
+    error.hidden = true;
+    error.textContent = '';
+  }
   function validate() {
     touched = true;
     const invalid = control.willValidate && !control.validity.valid;
     control.setAttribute('aria-invalid', String(invalid));
-    error.hidden = !invalid;
-    error.textContent = invalid ? control.validationMessage : '';
+    if (invalid) {
+      fading?.remove();
+      error.hidden = false;
+      if (error.textContent !== control.validationMessage) error.textContent = control.validationMessage;
+    } else clearError();
     return !invalid;
   }
   function onInput() { if (touched) validate(); }
@@ -75,6 +98,7 @@ export function enhanceField(control, error) {
     setTimeout(() => {
       if (event.defaultPrevented || destroyed) return;
       touched = false;
+      fading?.remove();
       control.removeAttribute('aria-invalid');
       error.hidden = true;
       error.textContent = '';
@@ -87,6 +111,7 @@ export function enhanceField(control, error) {
   form?.addEventListener('reset', reset);
   return { validate, destroy() {
     destroyed = true;
+    fading?.remove();
     control.removeEventListener('blur', validate);
     control.removeEventListener('input', onInput);
     control.removeEventListener('invalid', validate);
@@ -129,15 +154,40 @@ export function enhanceTabs(root) {
 export function enhanceDialog(opener, dialog) {
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  let returnTo = opener;
+  let backdropPress = false;
   opener.addEventListener('click', () => {
-    returnTo = dialog.ownerDocument.activeElement;
-    if (!dialog.open) dialog.showModal();
+    backdropPress = false;
+    if (dialog.open) return;
+    // Let the native dialog restore focus even when a pointer click didn't focus the trigger.
+    opener.focus({ preventScroll: true });
+    dialog.showModal();
+    if (dialog.scrollHeight > dialog.clientHeight) {
+      dialog.focus();
+      dialog.scrollTop = 0;
+    }
   }, options);
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab' || event.defaultPrevented || !dialog.matches(':modal')) return;
+    const stops = Array.from(dialog.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex], [contenteditable]'))
+      .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') &&
+        el.getClientRects().length && dialog.ownerDocument.defaultView.getComputedStyle(el).visibility === 'visible');
+    const first = stops[0];
+    const last = stops.at(-1);
+    if (!first || event.target === dialog || event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  }, options);
+  function outside(event) {
+    if (event.target !== dialog) return false;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+  }
+  dialog.addEventListener('pointerdown', event => { backdropPress = outside(event); }, options);
   dialog.addEventListener('click', event => {
-    if (event.target.closest('[data-ds-close]')) dialog.close();
+    if (event.target.closest('[data-ds-close]') || (backdropPress && outside(event))) dialog.close();
+    backdropPress = false;
   }, options);
-  dialog.addEventListener('close', () => returnTo?.focus(), options);
   return () => { if (dialog.open) dialog.close(); controller.abort(); };
 }
 

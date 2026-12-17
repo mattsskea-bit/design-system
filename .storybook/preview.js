@@ -1,18 +1,31 @@
-import { createElement, Fragment } from 'react';
-import { Controls, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
+import { createElement, Fragment, useContext } from 'react';
+import { Canvas, DocsContext, Title } from '@storybook/addon-docs/blocks';
 import '../src/styles/index.scss';
 import '../demo/demo.css';
 
 function DocsPage() {
+  const stories = useContext(DocsContext).componentStories();
+  const grid = stories[0]?.parameters.docs?.cardGrid;
+  const sections = stories.map(({ id, name, moduleExport: of }) =>
+    createElement('section', { key: id, className: grid ? 'ds-col ds-col--md-6' : undefined },
+      createElement('h2', null, name),
+      createElement(Canvas, { of, sourceState: 'none' })
+    )
+  );
   return createElement(Fragment, null,
     createElement(Title),
-    createElement(Subtitle),
-    createElement(Description, { of: 'meta' }),
-    createElement(Primary),
-    createElement(Controls),
-    // Primary already renders the first story on each page.
-    createElement(Stories, { includePrimary: false })
+    grid ? createElement('div', { className: 'ds-grid', style: { gap: '1rem' } }, sections) : sections
   );
+}
+
+// The HTML renderer supplies the configured DOM. Exclude the preview toolbar.
+function markup(source) {
+  const template = document.createElement('template');
+  template.innerHTML = source;
+  const content = template.content.querySelector('.demo-preview__content');
+  if (!content) return source;
+  const theme = content.closest('.ds-root').dataset.theme;
+  return '<div class="ds-root" data-theme="' + theme + '">\n' + content.firstElementChild.innerHTML + '\n</div>';
 }
 
 export default {
@@ -21,7 +34,10 @@ export default {
     theme: { description: 'Default preview theme', toolbar: { title: 'Theme', icon: 'paintbrush', items: [{ value: 'light', title: 'Nordic Teal — light' }, { value: 'dark', title: 'Midnight Teal — dark' }], dynamicTitle: true } }
   },
   parameters: {
-    docs: { page: DocsPage },
+    // The source writer cannot update factory calls. Keep edits in the live preview.
+    controls: { disableSaveFromUI: true, expanded: true },
+    options: { storySort: { order: ['Foundations', 'Navigation', 'Forms', 'Content', 'Data', 'Feedback'] } },
+    docs: { page: DocsPage, codePanel: true, source: { type: 'dynamic', language: 'html', transform: markup } },
     layout: 'fullscreen',
     a11y: { context: '#storybook-root', test: 'error' },
     viewport: { options: {

@@ -1,11 +1,17 @@
 # Alpha QA checklist
 
-## Verified in preparation
+## Historical preparation notes
 - JavaScript unit tests: pagination, theme scopes, file limits, iframe URL allowlist, essential text/button/control/focus colour contrast pairs in both themes.
 - SCSS compiled using a locally available Sass installation.
 - Source/compiled ES modules can be syntax-checked; local gallery server responds.
 - Storybook dependencies and executable browser unavailable during preparation: interactive rendering, Storybook build, lint and manual WCAG checks remain to be run locally.
 - No npm release, GitHub setup or live service.
+
+## DS-08.1 owner review
+
+- [ ] Compare the light manager, independent component themes, live controls and HTML snippets. Check multiple previews for repeated IDs or stale listeners after editing args.
+- [ ] Review the Modular logo, static favicon, transitions, long content, keyboard and reduced motion in Chrome, Safari and Firefox.
+- [ ] Verify menu controls and active links, backdrop versus inside clicks, validation announcements, multiple-file errors and clearing search on a later page. Use synthetic data only.
 
 ## Local review before release
 
@@ -15,6 +21,8 @@
 - [ ] Toggle each component dark/light; review nested dark scope on a light page. Test system theme explicitly.
 - [ ] Verify keyboard sequence and visible focus using Tab/Shift+Tab; no positive tabindex. Open/close mobile menu with Enter/Escape. Test tabs with arrow keys/Home/End.
 - [ ] Open modal, test native focus containment, Escape and focus restoration.
+- [ ] DS-08 — With NVDA or VoiceOver, verify the dialog name and description, long-content reading order, return focus and inactive background. Confirm each alert severity and dismissal label is clear, status updates are announced once and the spinner has one loading message.
+- [ ] In Safari and Firefox and on physical touch devices, check dialog scrolling without background movement, scroll restoration, visible focus, alert dismissal, tabs and accordion at 200% zoom. Review forced colours and reduced motion.
 - [ ] Try invalid email, missing required field, short text, then correction and reset. Verify accessible labels, error descriptions and announcements.
   - [ ] DS-04.1 final release check with NVDA or VoiceOver. Confirm labels, hints and errors are announced and stale errors disappear after correction or reset.
   - [ ] In Safari and Firefox, verify native input constraints, invalid submission, correction, reset and the textarea limit and counter.
