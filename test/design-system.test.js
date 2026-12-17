@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+
+const items = Array.from({ length: 100 }, (_, i) => i + 1);
+test('100 rows, ten pages and correct first, middle and last slices', () => {
+  assert.deepEqual(paginate(items, 1, 10).items, [1,2,3,4,5,6,7,8,9,10]);
+  assert.equal(paginate(items, 5, 10).start, 41);
+  assert.equal(paginate(items, 10, 10).end, 100);
+  assert.equal(paginate(items, 3, 20).pageCount, 5);
+  assert.equal(paginate(items, 7, 5).pageCount, 20);
+});
+test('pagination clamps page and handles empty data and invalid size', () => {
+  assert.equal(paginate(items, 101).page, 10);
+  assert.equal(paginate(items, -20).page, 1);
+  assert.deepEqual(paginate([], 1), { items: [], page: 1, pageSize: 10, pageCount: 1, total: 0, start: 0, end: 0 });
+  assert.throws(() => paginate(items, 1, 0), TypeError);
+});
+test('pagination tokens include current and boundary pages', () => {
+  assert.deepEqual(paginationTokens(1, 10), [1, 2, 3, 4, 5, 'end-gap', 10]);
+  assert.deepEqual(paginationTokens(6, 12), [1, 'start-gap', 5, 6, 7, 'end-gap', 12]);
+  assert.deepEqual(paginationTokens(10, 10), [1, 'start-gap', 6, 7, 8, 9, 10]);
+  assert.deepEqual(paginationTokens(3, 5), [1, 2, 3, 4, 5]);
+});
+test('themes are scoped and the default is light', () => {
+  const mock = () => ({ classList: new Set(), dataset: {} });
+  const a = mock(), b = mock();
+  setTheme(a);
+  setTheme(b, 'dark');
+  assert.equal(a.dataset.theme, 'light');
+  assert.equal(b.dataset.theme, 'dark');
+  assert.ok(a.classList.has('ds-root'));
+  assert.throws(() => setTheme(a, '<script>'), TypeError);
+});
+test('file constraints reject oversized and unsupported selections', () => {
+  assert.equal(validateFiles([{ name: 'good.png', type: 'image/png', size: 10 }], { maxBytes: 20, types: ['image/png'] }).length, 0);
+  assert.equal(validateFiles([{ name: 'bad.exe', type: 'application/octet-stream', size: 99 }], { maxBytes: 20, types: ['image/png'] }).length, 2);
+});
+test('iframe allowlist denies untrusted origins, credentials and active schemes', () => {
+  const origins = ['https://example.test'];
+  assert.equal(approvedFrameUrl('/safe', origins, 'https://example.test/'), 'https://example.test/safe');
+  for (const url of ['https://evil.test/', 'https://example.test.evil.test/', 'javascript:alert(1)', 'data:text/html,hi', 'https://user:pass@example.test/']) assert.throws(() => approvedFrameUrl(url, origins, 'https://example.test/'), TypeError);
+  assert.throws(() => approvedFrameUrl('https://example.test/', [], 'https://example.test/'), TypeError);
+});
+
+function luminance(hex) {
+  const value = hex.slice(1);
+  const expanded = value.length === 3 ? value.split('').map(c => c+c).join('') : value;
+  const [r,g,b] = expanded.match(/../g).map(c => {
+    const n = parseInt(c, 16) / 255;
+    return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126*r + 0.7152*g + 0.0722*b;
+}
+function contrast(a,b) { const values = [luminance(a),luminance(b)].sort((x,y) => y-x); return (values[0]+0.05)/(values[1]+0.05); }
+const source = readFileSync(new URL('../src/styles/_tokens.scss', import.meta.url), 'utf8');
+for (const theme of ['light','dark']) {
+  const body = source.match(new RegExp('@mixin ' + theme + ' \\{([\\s\\S]*?)\\n\\}'))[1];
+  const tokens = Object.fromEntries([...body.matchAll(/--ds-([\w-]+):\s*(#[\da-f]{3,6});/gi)].map(m => [m[1], m[2]]));
+  test(theme + ' theme essential WCAG contrast pairs', () => {
+    for (const background of ['bg','surface','raised']) {
+      for (const foreground of ['text','muted','secondary','danger','success','warning']) {
+        assert.ok(contrast(tokens[foreground], tokens[background]) >= 4.5, foreground + ' on ' + background + ': ' + contrast(tokens[foreground], tokens[background]).toFixed(2));
+      }
+      for (const foreground of ['control-border','focus']) assert.ok(contrast(tokens[foreground],tokens[background]) >= 3, foreground + ' on ' + background);
+    }
+    assert.ok(contrast(tokens.primary,tokens['on-primary']) >= 4.5, 'Primary button');
+    assert.ok(contrast(tokens.danger,tokens['on-danger']) >= 4.5, 'Destructive button');
+  });
+}

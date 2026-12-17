@@ -1,0 +1,59 @@
+// Themes are deliberately scoped: nest .ds-root[data-theme] for local overrides.
+@mixin light {
+  color-scheme: light;
+  --ds-bg: #f4f7fa;
+  --ds-surface: #fff;
+  --ds-raised: #edf2f7;
+  --ds-text: #17283b;
+  --ds-muted: #516579;
+  --ds-primary: #087e68;
+  --ds-on-primary: #fff;
+  --ds-secondary: #2268b2;
+  --ds-border: #ced9e4;
+  --ds-control-border: #6a7b8d;
+  --ds-focus: #2268b2;
+  --ds-danger: #b52f3a;
+  --ds-on-danger: #fff;
+  --ds-success: #08735e;
+  --ds-warning: #855800;
+  --ds-shadow: 0 6px 24px #17283b12;
+}
+@mixin dark {
+  color-scheme: dark;
+  --ds-bg: #0b111c;
+  --ds-surface: #111b2a;
+  --ds-raised: #172436;
+  --ds-text: #edf4fa;
+  --ds-muted: #9aabbd;
+  --ds-primary: #54ddba;
+  --ds-on-primary: #082019;
+  --ds-secondary: #84bfff;
+  --ds-border: #243347;
+  --ds-control-border: #60758a;
+  --ds-focus: #84bfff;
+  --ds-danger: #ff8b91;
+  --ds-on-danger: #301013;
+  --ds-success: #54ddba;
+  --ds-warning: #ffd078;
+  --ds-shadow: 0 6px 24px #0005;
+}
+:where(.ds-root) {
+  @include light;
+  --ds-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-radius: .75rem;
+  --ds-space: 1rem;
+  --ds-motion: 160ms;
+  --ds-ease: cubic-bezier(.2,.8,.2,1);
+  --ds-container: 76rem;
+  background: var(--ds-bg);
+  color: var(--ds-text);
+  font: 400 1rem/1.6 var(--ds-font);
+}
+:where(.ds-root[data-theme="dark"]) { @include dark; }
+:where(.ds-root[data-theme="light"]) { @include light; }
+@media (prefers-color-scheme: dark) {
+  :where(.ds-root[data-theme="system"]) { @include dark; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.ds-root) { --ds-motion: 0ms; }
+}
