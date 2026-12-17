@@ -1,0 +1,28 @@
+# Alpha QA checklist
+
+## Verified in preparation
+- JavaScript unit tests: pagination, theme scopes, file limits, iframe URL allowlist, essential text/button/control/focus colour contrast pairs in both themes.
+- SCSS compiled using a locally available Sass installation.
+- Source/compiled ES modules can be syntax-checked; local gallery server responds.
+- Storybook dependencies and executable browser unavailable during preparation: interactive rendering, Storybook build, lint and manual WCAG checks remain to be run locally.
+- No npm release, GitHub setup or live service.
+
+## Local review before release
+
+- [ ] Run npm install, npm run check and npm run build:storybook.
+- [ ] Open Storybook, choose the phone, tablet and desktop viewports; also test 320px width and 200% zoom.
+- [ ] Confirm no page-level horizontal overflow; table is an independently scrollable labelled region.
+- [ ] Toggle each component dark/light; review nested dark scope on a light page. Test system theme explicitly.
+- [ ] Verify keyboard sequence and visible focus using Tab/Shift+Tab; no positive tabindex. Open/close mobile menu with Enter/Escape. Test tabs with arrow keys/Home/End.
+- [ ] Open modal, test native focus containment, Escape and focus restoration.
+- [ ] Try invalid email, missing required field, short text, then correction and reset. Verify accessible labels, error descriptions and announcements.
+- [ ] Table: page 1 shows rows 1–10, last shows 91–100; change page size to 20, test ellipses, previous/next and focus retention.
+- [ ] File picker: clear selection, oversized and unsupported type; never submits or uploads.
+- [ ] Check iframe title, sandbox, local destination, and failure behaviour.
+- [ ] Review all hero/card layouts at all widths; test prefers-reduced-motion and contrast of actual rendered state.
+- [ ] Enable Storybook accessibility addon for each theme/viewport. Resolve or document issues; test at least NVDA or VoiceOver manually.
+- [ ] Inspect with Windows high-contrast/forced-colors and touch input.
+- [ ] Pack npm tarball, install into a fresh vanilla, Vue and React sample; confirm CSS and JS imports and behaviour teardown.
+- [ ] Commit lockfile, review GitHub CI and release notes; agree npm scope/license before publication.
+
+Automated colour calculations and unit tests are limited evidence, not proof of standards compliance.
