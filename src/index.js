@@ -60,31 +60,36 @@ export function enhanceField(control, error) {
   if (!error.id) throw new TypeError('Error element requires a unique id');
   control.setAttribute('aria-describedby', [...new Set([...(previous || '').split(/\s+/).filter(Boolean), error.id])].join(' '));
   let touched = false;
+  let destroyed = false;
   function validate() {
-    const invalid = !control.validity.valid;
+    touched = true;
+    const invalid = control.willValidate && !control.validity.valid;
     control.setAttribute('aria-invalid', String(invalid));
     error.hidden = !invalid;
     error.textContent = invalid ? control.validationMessage : '';
     return !invalid;
   }
-  function onBlur() { touched = true; validate(); }
   function onInput() { if (touched) validate(); }
-  function onInvalid() { touched = true; validate(); }
-  function reset() {
-    touched = false;
-    control.removeAttribute('aria-invalid');
-    error.hidden = true;
-    error.textContent = '';
+  function reset(event) {
+    // Native clicks can run microtasks between listeners. Wait for cancellation.
+    setTimeout(() => {
+      if (event.defaultPrevented || destroyed) return;
+      touched = false;
+      control.removeAttribute('aria-invalid');
+      error.hidden = true;
+      error.textContent = '';
+    });
   }
-  control.addEventListener('blur', onBlur);
+  control.addEventListener('blur', validate);
   control.addEventListener('input', onInput);
-  control.addEventListener('invalid', onInvalid);
+  control.addEventListener('invalid', validate);
   const form = control.form;
   form?.addEventListener('reset', reset);
   return { validate, destroy() {
-    control.removeEventListener('blur', onBlur);
+    destroyed = true;
+    control.removeEventListener('blur', validate);
     control.removeEventListener('input', onInput);
-    control.removeEventListener('invalid', onInvalid);
+    control.removeEventListener('invalid', validate);
     form?.removeEventListener('reset', reset);
     if (previous === null) control.removeAttribute('aria-describedby');
     else control.setAttribute('aria-describedby', previous);

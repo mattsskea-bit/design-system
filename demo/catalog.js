@@ -62,7 +62,7 @@ function textarea() {
   const id = unique();
   const root = make('<div class="ds-field"><label class="ds-field__label" for="' + id + '">Project description</label><textarea class="ds-field__control" id="' + id + '" maxlength="200" required aria-describedby="' + id + '-hint" placeholder="Describe the project"></textarea><p class="ds-field__hint" id="' + id + '-hint">0 / 200 characters</p><p class="ds-field__error" id="' + id + '-error" hidden aria-live="polite"></p></div>');
   const input = root.querySelector('textarea');
-  input.addEventListener('input', () => { root.querySelector('.ds-field__hint').textContent = input.value.length + ' / 200 characters'; });
+  input.addEventListener('input', () => { root.querySelector('.ds-field__hint').textContent = input.value.length + ' / ' + input.maxLength + ' characters'; });
   bindFields(root);
   return root;
 }
@@ -85,8 +85,14 @@ function validation() {
   const root = make('<form class="ds-stack">' + field('Email', 'email', 'required autocomplete="email"', 'Required, e.g. name@example.com') + field('Project name', 'text', 'required minlength="3"', 'At least 3 characters') + '<div class="ds-cluster"><button class="ds-button ds-button--submit" type="submit">Submit</button><button class="ds-button ds-button--cancel" type="reset">Reset</button></div><p role="status" class="ds-status"></p></form>');
   bindFields(root);
   const form = root.querySelector('form');
-  form.addEventListener('submit', event => { event.preventDefault(); form.querySelector('[role="status"]').textContent = 'Valid! No data was sent.'; });
-  form.addEventListener('reset', () => { form.querySelector('[role="status"]').textContent = ''; });
+  const status = form.querySelector('[role="status"]');
+  function clearStatus() { status.textContent = ''; }
+  form.addEventListener('submit', event => { event.preventDefault(); status.textContent = 'Valid! No data was sent.'; });
+  form.addEventListener('input', clearStatus);
+  form.addEventListener('invalid', clearStatus, true);
+  form.addEventListener('reset', event => setTimeout(() => {
+    if (!event.defaultPrevented) clearStatus();
+  }));
   return root;
 }
 const cardVariants = ['content', 'media', 'stat', 'action'];

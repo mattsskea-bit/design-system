@@ -1,7 +1,54 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+import { enhanceField, enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+
+function requiredField() {
+  const attributes = new Map([['aria-describedby', 'hint']]);
+  const control = Object.assign(new EventTarget(), {
+    form: new EventTarget(), willValidate: true,
+    validity: { valid: false }, validationMessage: 'Required',
+    getAttribute: name => attributes.get(name) ?? null,
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name)
+  });
+  const error = { id: 'error', hidden: true, textContent: '' };
+  return { control, error, ...enhanceField(control, error) };
+}
+
+test('explicit validation tracks corrections and respects native validation eligibility', () => {
+  const { control, error, validate, destroy } = requiredField();
+  assert.equal(control.getAttribute('aria-describedby'), 'hint error');
+  assert.equal(validate(), false);
+  assert.equal(error.textContent, 'Required');
+  control.validity.valid = true;
+  control.dispatchEvent(new Event('input'));
+  assert.equal(control.getAttribute('aria-invalid'), 'false');
+  assert.equal(error.hidden, true);
+  assert.equal(error.textContent, '');
+  control.validity.valid = false;
+  control.willValidate = false;
+  assert.equal(validate(), true);
+  destroy();
+  assert.equal(control.getAttribute('aria-describedby'), 'hint');
+  assert.equal(control.getAttribute('aria-invalid'), null);
+});
+
+test('cancelled reset preserves errors and completed reset returns to untouched state', async () => {
+  const { control, error } = requiredField();
+  control.dispatchEvent(new Event('invalid'));
+  control.form.addEventListener('reset', event => event.preventDefault(), { once: true });
+  control.form.dispatchEvent(new Event('reset', { cancelable: true }));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(control.getAttribute('aria-invalid'), 'true');
+  assert.equal(error.hidden, false);
+  control.form.dispatchEvent(new Event('reset'));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  control.dispatchEvent(new Event('input'));
+  assert.equal(control.getAttribute('aria-invalid'), null);
+  assert.equal(error.hidden, true);
+  assert.equal(error.textContent, '');
+});
 
 test('header resets on breakpoint changes and keeps focus on visible controls', () => {
   const media = Object.assign(new EventTarget(), { matches: false });

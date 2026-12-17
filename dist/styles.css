@@ -538,6 +538,9 @@
 .ds-field__control:disabled {
   background: var(--ds-raised);
 }
+.ds-field__control[type=range] {
+  margin-inline: 0;
+}
 .ds-field textarea.ds-field__control {
   min-height: 7rem;
   resize: vertical;
