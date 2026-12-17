@@ -1,6 +1,7 @@
 # AGENTS.md — Nordic UI engineering agreement
 
 ## Roles and workflow
+
 - Matthew Skea is product owner and developer: approves scope, changes, dependencies, releases and architectural decisions.
 - ChatGPT is product architect and technical partner: defines user stories, specifications, trade-offs and acceptance criteria; reviews significant changes.
 - Codex is the implementation engineer: inspect the local repository, implement approved stories, test, and explain results. Challenge overengineering and flag risks instead of silently expanding scope.
@@ -8,10 +9,12 @@
 - Keep output concise: changed files, tests/results, limitations, and next step. Do not repeatedly paste entire files. Prefer automation and small diffs.
 
 ## Project scope
+
 Project 1: stand-alone design system. Read README.md, docs/SPEC.md, docs/SPRINT-01.md and docs/QA.md as needed. Latest explicit owner decisions take precedence over older planning documents.
 Project 2: separate MEVN CMS and Cypress E2E; Project 3: separate Vue 3 portfolio consuming approved blocks. Do not implement either in this repo. AI generation is later scoped work, not part of this design-system MVP.
 
 ## Architecture and coding standards
+
 - Native semantic HTML, vanilla JavaScript ES modules, SCSS and BEM (ds-* namespace), Storybook HTML + Vite. Node 24 LTS preferred. No runtime framework dependencies; support vanilla, Vue 3 and React consumption. Adapters only when genuinely needed.
 - Reuse existing code and public exports. Keep DOM behaviours opt-in, scoped to their instance, safe to import without a browser, and provide cleanup for registered listeners. Preserve independent component state.
 - Source: src/index.js and src/styles/. Examples: demo/ and stories/. Tests: test/. Build: scripts/build.mjs. Dist is generated; change source then rebuild, never hand-edit dist.
@@ -22,6 +25,7 @@ Project 2: separate MEVN CMS and Cypress E2E; Project 3: separate Vue 3 portfoli
 - Preserve approved components and variants, including table/pagination (100 synthetic entries, 5/10/20 page sizes), breadcrumbs, forms/validation, four cards and five hero layouts. Ensure interactive stories work in both themes.
 
 ## Security and privacy
+
 - Apply secure-by-design principles and relevant OWASP guidance. Prefer textContent and native safe APIs for untrusted data; do not inject arbitrary HTML or execute user-provided code.
 - Client validation is for UX, not a server security boundary. File picker is local only; validate type/size, no upload. Iframes deny by default, require approved exact origins/title, sandbox and restricted referrer policy.
 - Never put credentials, tokens, personal data or production endpoints in code, fixtures, logs or Git. Do not add analytics, external tracking or services without approval. Use synthetic data for demos.
@@ -29,16 +33,71 @@ Project 2: separate MEVN CMS and Cypress E2E; Project 3: separate Vue 3 portfoli
 - CMS-specific authentication/roles, encryption, server validation, OWASP threat modelling and GDPR controls are future project requirements; do not claim this library is GDPR compliant.
 
 ## Before every task
-1. Inspect relevant files, docs, git status and any user changes. Identify exact acceptance criteria and relevant tests. Ask concise questions only for material ambiguity.
-2. Plan the smallest change that satisfies the story. Reuse existing patterns. Avoid new dependencies unless justified and approved.
-3. Implement, update or add stories/tests where applicable, and use existing scripts.
-4. Report concrete test evidence and remaining manual verification. Do not claim passing checks that were not run. Update the lightweight backlog status only based on evidence; no task is Done without owner review.
+
+1. Confirm the repository, branch and working-tree status.
+2. Inspect only files relevant to the requested task.
+3. Choose the smallest implementation that satisfies the
+   acceptance criteria.
+4. Implement using existing patterns and dependencies.
+5. Perform relevant verification as defined in Quality gates.
+6. Stop when the acceptance criteria are satisfied.
+
+Ask questions only when ambiguity materially affects the
+implementation. Never claim verification that was not performed.
 
 ## Quality gates
-- Run npm test for behavioural/contrast checks; npm run check (lint + test + bundle build); npm run build:storybook for static Storybook; inspect actual errors, do not disable checks.
-- Review affected stories in light/dark, phone/tablet/desktop and keyboard/reduced motion when available. Follow docs/QA.md; log unavailable manual checks explicitly.
-- Review git diff; do not change unrelated code, lockfile, generated output or configuration accidentally. Rebuild dist when source changes. Keep package-lock.json committed once generated and use npm ci for reproducible installs after the lock exists.
-- For release, smoke-test npm pack in vanilla, Vue and React projects; no publishing without explicit approval.
 
-## Initial Codex task — baseline verification only
-The alpha currently runs locally according to Matthew. Before implementing new features, inspect the repository against docs/SPEC.md and docs/QA.md. Check Git status and package-lock.json, run npm run check and npm run build:storybook, report results/failures and list the smallest next steps for review. Do not regenerate the project, add features, install new dependencies, or commit/push/publish. Build scripts may update generated files; report their changes. Ask before applying fixes. Mark manual browser and accessibility checks as pending unless actually performed.
+## Quality gates
+
+Match verification effort to the complexity and risk of
+the change.
+
+- Documentation: review accuracy and formatting.
+- Cosmetic changes: lint or build affected assets as needed.
+  Owner performs visual verification.
+- Storybook changes: run npm run build:storybook.
+- Component functionality: run npm run check.
+- Accessibility changes: perform targeted accessibility checks.
+- Security changes: perform comprehensive relevant testing.
+- Release preparation: perform full QA and compatibility checks.
+
+npm run check includes lint, tests and the production build.
+Do not run these commands separately when check has already
+passed, unless investigating a specific failure.
+
+- Rebuild dist when production source changes.
+- Review relevant diffs without repeatedly inspecting files.
+- Preserve unrelated changes and lockfile integrity.
+- Report verification that was not performed.
+- GitHub CI provides the full automated regression gate.
+- For release, smoke-test npm pack in vanilla, Vue and React
+  projects.
+- Never bypass or weaken quality or security checks.
+- No publishing without explicit owner approval.
+
+## Resource efficiency and Git ownership
+
+- Minimise token consumption and tool calls.
+- Inspect only files relevant to the requested task.
+- Avoid repeatedly reading unchanged files.
+- Prefer small, targeted changes.
+- Do not refactor unrelated code.
+- Do not run redundant quality checks.
+- npm run check already includes npm test.
+- Match verification effort to the complexity and risk
+  of the change.
+- Cosmetic changes require owner visual review, not
+  exhaustive automated browser testing.
+- Keep completion reports concise.
+- Stop once the acceptance criteria are satisfied.
+
+## Git restrictions
+
+Matthew owns all Git operations.
+
+- Git inspection is permitted when necessary.
+- Never stage, commit, push or merge changes.
+- Never create or switch branches.
+- Never restore, reset or stash files through Git.
+- Leave implementation changes unstaged.
+- Report the suggested conventional commit message.
