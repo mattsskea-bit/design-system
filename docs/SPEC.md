@@ -42,5 +42,13 @@ Pair `var(--ds-motion)` with `var(--ds-ease)` for transitions. Reduced motion se
 ## Implementation decisions
 Use scoped CSS custom properties with native markup; no mandatory web-component framework, runtime Vue/React dependency, or global DOM scan. Behaviour functions work on caller-provided elements and expose teardown where applicable. Form validation uses browser constraint API; app handles submission and translated/business-specific validation. Data rendering uses textContent. File selection never uploads; iframe allowlist denies by default and enforces a sandbox; host app must provide additional server protections. Storybook demos use trusted templates only. Keep the delivery private until the user approves npm identity and license.
 
+## File selection and iframe deployment
+
+The demo accepts PDF, PNG and JPEG files up to 5 MiB (5,242,880 bytes) each. Selection stays in memory. The picker displays names as text and does not upload or persist files. MIME metadata can be missing or misleading. A host that later accepts uploads must independently validate file contents and size on the server.
+
+Serve the host and embedded content over HTTPS in production. Pass a non-empty title and an array of trusted, canonical origins (scheme, hostname and non-default port, without paths or trailing slashes) to `createSafeFrame`. The default list denies all frames. Relative URLs resolve against the document base. Only explicitly listed `localhost`, `127.0.0.1` and `[::1]` origins may use HTTP for local development.
+
+The host must enforce a Content-Security-Policy response header. Set [frame-src](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-src) to the approved HTTPS origins, or use `frame-src 'self'` for same-origin content only. Use `frame-src 'none'` when no embeds are needed. Avoid wildcard origins. Keep the empty sandbox and `no-referrer` policy. The helper checks the initial URL only. Review redirects and all content on each trusted origin, and restrict the embedded document's own resource loads with its own CSP.
+
 ## Release gate
 Check both themes and all viewport widths; keyboard and screen-reader smoke tests; axe findings addressed; colour pairs meet applicable contrast thresholds; reduced motion; no horizontal page overflow except deliberate scroll regions; validation and navigation states; install tarball into minimal Vue and React apps; CI pass; locked dependencies; review npm identity/license. This alpha has source and compiled bundle, not a signed-off production release.

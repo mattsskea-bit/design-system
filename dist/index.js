@@ -207,14 +207,17 @@ export function mountPagination(nav, { page = 1, pageCount = 1, onChange = () =>
 }
 
 export function validateFiles(files, { maxBytes = 5 * 1024 * 1024, types = [] } = {}) {
+  const acceptedTypes = typeof types === 'string' ? [types] : types;
   return Array.from(files).flatMap(file => {
     const errors = [];
     if (file.size > maxBytes) errors.push(file.name + ': exceeds the file size limit.');
-    if (types.length && !types.includes(file.type)) errors.push(file.name + ': file type is not accepted.');
+    if (acceptedTypes.length && (!file.type || !acceptedTypes.includes(file.type))) errors.push(file.name + ': file type is not accepted.');
     return errors;
   });
 }
 export function enhanceFileInput(input, status, options) {
+  const previousInvalid = input.getAttribute('aria-invalid');
+  let destroyed = false;
   function change() {
     const files = Array.from(input.files || []);
     const errors = validateFiles(files, options);
@@ -222,17 +225,35 @@ export function enhanceFileInput(input, status, options) {
     input.setAttribute('aria-invalid', String(errors.length > 0));
     status.textContent = errors.length ? errors.join(' ') : files.length ? files.map(file => file.name).join(', ') : 'No file selected.';
   }
-  function reset() { input.setCustomValidity(''); input.removeAttribute('aria-invalid'); status.textContent = 'No file selected.'; }
+  function reset(event) {
+    // Wait for native reset and any cancellation by later listeners.
+    setTimeout(() => {
+      if (destroyed || event.defaultPrevented || input.files.length) return;
+      input.setCustomValidity('');
+      input.removeAttribute('aria-invalid');
+      status.textContent = 'No file selected.';
+    });
+  }
   input.addEventListener('change', change);
   const form = input.form;
   form?.addEventListener('reset', reset);
-  return () => { input.removeEventListener('change', change); form?.removeEventListener('reset', reset); input.setCustomValidity(''); };
+  return () => {
+    destroyed = true;
+    input.removeEventListener('change', change);
+    form?.removeEventListener('reset', reset);
+    input.setCustomValidity('');
+    if (previousInvalid === null) input.removeAttribute('aria-invalid');
+    else input.setAttribute('aria-invalid', previousInvalid);
+  };
 }
 
 /** Deny by default. Allowlist exact trusted origins; do not enable scripts or same-origin privileges. */
-export function approvedFrameUrl(src, allowedOrigins, base) {
+export function approvedFrameUrl(src, allowedOrigins = [], base) {
+  if (src instanceof URL) src = src.href;
+  if (typeof src !== 'string' || !src.trim() || !Array.isArray(allowedOrigins)) throw new TypeError('Unapproved iframe URL');
   const url = new URL(src, base);
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !allowedOrigins.includes(url.origin)) throw new TypeError('Unapproved iframe URL');
+  const localHttp = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if ((url.protocol !== 'https:' && !localHttp) || url.username || url.password || !allowedOrigins.includes(url.origin)) throw new TypeError('Unapproved iframe URL');
   return url.href;
 }
 export function createSafeFrame(doc, { src, title, allowedOrigins = [] }) {

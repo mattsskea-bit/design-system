@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { catalog } from '../demo/catalog.js';
-import { enhanceField, enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl } from '../src/index.js';
+import { enhanceField, enhanceFileInput, enhanceHeader, paginate, paginationTokens, setTheme, validateFiles, approvedFrameUrl, createSafeFrame } from '../src/index.js';
 
 test('button and progress examples expose native actions and states', () => {
   // Capture the static markup before any browser interactions.
@@ -147,11 +147,67 @@ test('file constraints reject oversized and unsupported selections', () => {
   assert.equal(validateFiles([{ name: 'good.png', type: 'image/png', size: 10 }], { maxBytes: 20, types: ['image/png'] }).length, 0);
   assert.equal(validateFiles([{ name: 'bad.exe', type: 'application/octet-stream', size: 99 }], { maxBytes: 20, types: ['image/png'] }).length, 2);
 });
+test('file size limit is inclusive and MIME types require exact matches', () => {
+  const options = { types: 'image/png' };
+  const file = { name: 'sample.png', type: 'image/png', size: 5 * 1024 * 1024 };
+  assert.deepEqual(validateFiles([], options), []);
+  assert.deepEqual(validateFiles([file], options), []);
+  assert.equal(validateFiles([{ ...file, size: file.size + 1 }], options).length, 1);
+  for (const type of ['', 'image', 'image/jpeg']) {
+    assert.equal(validateFiles([{ ...file, type }], options).length, 1);
+  }
+});
+
+test('file selection preserves errors on cancelled reset and clears them after reset', async () => {
+  const input = Object.assign(new EventTarget(), {
+    form: new EventTarget(), files: [{ name: '<sample>.txt', size: 1, type: 'text/plain' }],
+    setCustomValidity(message) { this.message = message; },
+    getAttribute(name) { return this[name] ?? null; },
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; }
+  });
+  const status = {};
+  const destroy = enhanceFileInput(input, status, { types: ['image/png'] });
+  input.dispatchEvent(new Event('change'));
+  input.form.addEventListener('reset', event => event.preventDefault(), { once: true });
+  input.form.dispatchEvent(new Event('reset', { cancelable: true }));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(status.textContent, /<sample>\.txt: file type/);
+  assert.equal(input.message, status.textContent);
+  assert.equal(input['aria-invalid'], 'true');
+  input.form.dispatchEvent(new Event('reset'));
+  input.files = [];
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(input.message, '');
+  assert.equal(status.textContent, 'No file selected.');
+  assert.equal(input.getAttribute('aria-invalid'), null);
+  destroy();
+});
+
 test('iframe allowlist denies untrusted origins, credentials and active schemes', () => {
   const origins = ['https://example.test'];
   assert.equal(approvedFrameUrl('/safe', origins, 'https://example.test/'), 'https://example.test/safe');
   for (const url of ['https://evil.test/', 'https://example.test.evil.test/', 'javascript:alert(1)', 'data:text/html,hi', 'https://user:pass@example.test/']) assert.throws(() => approvedFrameUrl(url, origins, 'https://example.test/'), TypeError);
   assert.throws(() => approvedFrameUrl('https://example.test/', [], 'https://example.test/'), TypeError);
+  assert.throws(() => approvedFrameUrl('https://example.test/', 'https://example.test.invalid'), TypeError);
+  assert.throws(() => approvedFrameUrl('https://example.test/'), TypeError);
+  for (const src of [undefined, null, '', '  ', '//other.test', 'https://example.test:444', 'https://example.test.', 'https://sub.example.test', 'blob:https://example.test/id']) {
+    assert.throws(() => approvedFrameUrl(src, origins, 'https://example.test/'), TypeError);
+  }
+  assert.throws(() => approvedFrameUrl('http://example.test/', ['http://example.test']), TypeError);
+});
+
+test('local frame requires a title, an approved origin and a fully restricted sandbox', () => {
+  const origin = 'http://127.0.0.1:4173';
+  const doc = { baseURI: origin + '/demo/', createElement: () => ({ setAttribute(key, value) { this[key] = value; } }) };
+  const options = { src: './media/frame.html', title: 'Local content', allowedOrigins: [origin] };
+  assert.throws(() => createSafeFrame(doc, { ...options, title: ' ' }), TypeError);
+  assert.throws(() => createSafeFrame(doc, { ...options, allowedOrigins: [] }), TypeError);
+  const frame = createSafeFrame(doc, options);
+  assert.equal(frame.src, origin + '/demo/media/frame.html');
+  assert.equal(frame.title, options.title);
+  assert.equal(frame.sandbox, '');
+  assert.equal(frame.referrerPolicy, 'no-referrer');
 });
 
 function luminance(hex) {
