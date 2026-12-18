@@ -44,7 +44,7 @@ For the standalone gallery, run `npm run build` then `npm run demo` and open [th
 Once published, install the public alpha in your application with the explicit `alpha` tag.
 
 ```sh
-npm install @mss-dk/nordic-ui@alpha
+npm i @mss-dk/nordic-ui
 ```
 
 For local testing, run `npm pack` after `npm ci` in this repository. The prepack script rebuilds both compiled files. From the consumer directory, run `npm install ../design-system/mss-dk-nordic-ui-0.1.0-alpha.0.tgz` using the actual path to the archive.
