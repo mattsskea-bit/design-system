@@ -5,7 +5,14 @@
   "description": "Responsive framework-independent Nordic Teal design system",
   "type": "module",
   "engines": { "node": "^22.12.0 || >=24.0.0" },
-  "files": ["dist", "src/styles", "README.md"],
+  "files": [
+    "dist/index.js",
+    "dist/styles.css",
+    "src/styles/*.scss",
+    "README.md",
+    "docs/SPEC.md",
+    "docs/QA.md"
+  ],
   "exports": {
     ".": "./dist/index.js",
     "./styles.css": "./dist/styles.css",
