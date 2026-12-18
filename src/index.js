@@ -12,6 +12,29 @@ export function enhanceThemeToggle(root, input) {
   return () => input.removeEventListener('change', handler);
 }
 
+/** Opt in to one viewport entrance per mounted hero. */
+export function enhanceHero(hero) {
+  const view = hero.ownerDocument.defaultView;
+  if (!view?.IntersectionObserver || !hero.classList.contains('ds-hero--animate')) return () => {};
+  const finish = () => {
+    delete hero.dataset.entering;
+    hero.removeEventListener('animationend', finish);
+    hero.removeEventListener('animationcancel', finish);
+  };
+  let pending = true;
+  const observer = new view.IntersectionObserver(entries => {
+    if (!pending || !entries.some(entry => entry.isIntersecting)) return;
+    pending = false;
+    observer.disconnect();
+    if (view.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    hero.addEventListener('animationend', finish);
+    hero.addEventListener('animationcancel', finish);
+    hero.dataset.entering = '';
+  });
+  observer.observe(hero);
+  return () => { pending = false; observer.disconnect(); finish(); };
+}
+
 export function enhanceHeader(header) {
   const button = header.querySelector('.ds-header__toggle');
   const nav = header.querySelector('.ds-header__nav');

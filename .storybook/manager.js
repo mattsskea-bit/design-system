@@ -1,12 +1,10 @@
 import { addons } from 'storybook/manager-api';
-import { create } from 'storybook/theming';
+import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
+import { storybookTheme } from './theme.js';
 
-addons.setConfig({
-  theme: create({
-    base: 'light',
-    brandTitle: 'MSS Design System',
-    brandImage: './media/modular.svg#animate',
-    brandUrl: './',
-    brandTarget: '_self'
-  })
+addons.setConfig({ theme: storybookTheme('light') });
+addons.register('mss/theme', api => {
+  const sync = ({ globals }) => api.setOptions({ theme: storybookTheme(globals.theme) });
+  api.on(SET_GLOBALS, sync);
+  api.on(GLOBALS_UPDATED, sync);
 });

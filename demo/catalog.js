@@ -1,4 +1,4 @@
-import { setTheme, enhanceThemeToggle, enhanceHeader, enhanceBurger, enhanceField, enhanceTabs, enhanceDialog, paginate, mountPagination, enhanceFileInput, createSafeFrame } from '../src/index.js';
+import { setTheme, enhanceThemeToggle, enhanceHero, enhanceHeader, enhanceBurger, enhanceField, enhanceTabs, enhanceDialog, paginate, mountPagination, enhanceFileInput, createSafeFrame } from '../src/index.js';
 
 let sequence = 0;
 const unique = () => 'ds-example-' + (++sequence);
@@ -278,6 +278,7 @@ function body() {
 
 export const catalog = [
   ['foundations','Body & tokens',body], ['foundations','Responsive grid',grid],
+  ['navigation','Link',() => make('<a class="ds-link" href="#forms">Explore forms</a>')],
   ['navigation','Header',header], ['navigation','Burger menu',burger], ['navigation','Footer',footer], ['navigation','Breadcrumbs',breadcrumbs],
   ['forms','Buttons',buttons], ['forms','Inputs',inputs], ['forms','Textarea',textarea], ['forms','Select',select], ['forms','Checkbox & radio',choices], ['forms','Switch dial',switchDemo], ['forms','Progress bar',progress], ['forms','Validation form',validation], ['forms','File upload',files], ['forms','Multiple files',() => files(true)],
   ['content','Four card variants',cards], ...Object.keys(heroLabels).map(variant => ['content','Hero · ' + heroLabels[variant], () => hero(variant)]), ['content','Sandboxed iframe',frame],
@@ -288,16 +289,21 @@ export function preview(title, render, theme = 'light') {
   const scope = document.createElement('section');
   scope.className = 'ds-root demo-preview';
   setTheme(scope, theme);
-  const heading = document.createElement('div');
-  heading.className = 'demo-preview__head';
-  const label = document.createElement('h2');
-  label.textContent = title;
-  const toggle = make('<label class="ds-switch"><input class="ds-switch__input" type="checkbox" role="switch" aria-label="Dark theme for ' + title + '"> Dark theme</label>').firstElementChild;
-  heading.append(label, toggle);
+  if (title) {
+    const heading = document.createElement('div');
+    heading.className = 'demo-preview__head';
+    const label = document.createElement('h2');
+    label.textContent = title;
+    const toggle = make('<label class="ds-switch"><input type="checkbox" role="switch" class="ds-switch__input"> Dark theme</label>').firstElementChild;
+    toggle.firstElementChild.setAttribute('aria-label', 'Dark theme for ' + title);
+    heading.append(label, toggle);
+    scope.append(heading);
+    track(scope, enhanceThemeToggle(scope, toggle.firstElementChild));
+  }
   const content = document.createElement('div');
   content.className = 'demo-preview__content';
   content.append(render());
-  scope.append(heading, content);
-  track(scope, enhanceThemeToggle(scope, toggle.querySelector('input')));
+  scope.append(content);
+  for (const hero of content.querySelectorAll('.ds-hero--animate')) track(hero, enhanceHero(hero));
   return scope;
 }

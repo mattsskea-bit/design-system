@@ -1,20 +1,31 @@
-import { createElement, Fragment, useContext } from 'react';
-import { Canvas, DocsContext, Title } from '@storybook/addon-docs/blocks';
+import { createElement, Fragment, useContext, useEffect, useState } from 'react';
+import { DocsContainer, DocsContext, Story, Title, Unstyled } from '@storybook/addon-docs/blocks';
+import { GLOBALS_UPDATED } from 'storybook/internal/core-events';
+import { storybookTheme } from './theme.js';
 import '../src/styles/index.scss';
 import '../demo/demo.css';
 
+function ThemedDocs({ context, children }) {
+  const [name, setName] = useState(() => context.getStoryContext(context.componentStories()[0]).globals.theme);
+  useEffect(() => {
+    const sync = ({ globals }) => setName(globals.theme);
+    context.channel.on(GLOBALS_UPDATED, sync);
+    return () => context.channel.off(GLOBALS_UPDATED, sync);
+  }, [context]);
+  return createElement(DocsContainer, { context, theme: storybookTheme(name) }, children);
+}
+
 function DocsPage() {
   const stories = useContext(DocsContext).componentStories();
-  const grid = stories[0]?.parameters.docs?.cardGrid;
   const sections = stories.map(({ id, name, moduleExport: of }) =>
-    createElement('section', { key: id, className: grid ? 'ds-col ds-col--md-6' : undefined },
+    createElement('section', { key: id },
       createElement('h2', null, name),
-      createElement(Canvas, { of, sourceState: 'none' })
+      createElement(Unstyled, null, createElement(Story, { of }))
     )
   );
   return createElement(Fragment, null,
     createElement(Title),
-    grid ? createElement('div', { className: 'ds-grid', style: { gap: '1rem' } }, sections) : sections
+    sections
   );
 }
 
@@ -37,7 +48,7 @@ export default {
     // The source writer cannot update factory calls. Keep edits in the live preview.
     controls: { disableSaveFromUI: true, expanded: true },
     options: { storySort: { order: ['Foundations', 'Navigation', 'Forms', 'Content', 'Data', 'Feedback'] } },
-    docs: { page: DocsPage, codePanel: true, source: { type: 'dynamic', language: 'html', transform: markup } },
+    docs: { container: ThemedDocs, page: DocsPage, codePanel: true, source: { type: 'dynamic', language: 'html', transform: markup } },
     layout: 'fullscreen',
     a11y: { context: '#storybook-root', test: 'error' },
     viewport: { options: {
