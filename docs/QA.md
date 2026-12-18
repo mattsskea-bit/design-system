@@ -1,5 +1,17 @@
 # Alpha QA checklist
 
+## Cypress browser coverage
+
+Run `npm run cypress:run` against local Storybook as described in README.md. Each story has a named smoke test. Keep IDs in sync when renaming stories.
+
+- Foundations and navigation cover reflow, mobile navigation, focus restoration and the global theme toolbar.
+- Forms exercise native field types, selections, validation and reset, progress and in-memory file fixtures.
+- Content covers four cards, five hero layouts and local sandboxed iframe loading.
+- Data checks page sizes, search, empty results, recovery and pagination focus.
+- Feedback covers dialog dismissal, alerts, keyboard tabs, accordion and loading status.
+
+Manual release checks remain for screen reader announcements, keyboard focus visibility, browser-specific native pickers, physical touch devices, 200% zoom, both themes and reduced motion. Automated smoke tests do not certify accessibility.
+
 ## Historical preparation notes
 - JavaScript unit tests: pagination, theme scopes, file limits, iframe URL allowlist, essential text/button/control/focus colour contrast pairs in both themes.
 - SCSS compiled using a locally available Sass installation.

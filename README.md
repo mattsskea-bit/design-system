@@ -17,7 +17,16 @@ npm ci
 npm run storybook
 ```
 
-Open [Storybook](http://localhost:6006). Choose a story, edit Controls and open the HTML source in Docs. The manager stays light. The toolbar chooses the initial component theme and each preview has its own switch.
+Open [Storybook](http://localhost:6006). Choose an individual story to edit Controls and inspect HTML in Code. The toolbar switches the manager, Docs and preview theme together.
+
+## Cypress story tests
+
+Use Node 24 and run `npm ci` to install the locked development dependencies and Cypress binary. If the binary cache is missing, run `npx cypress install`. Keep Storybook running on port 6006 and use a second terminal for either command.
+
+- `npm run cypress:open` opens the interactive E2E runner.
+- `npm run cypress:run` runs all specs headlessly. Append `-- --spec cypress/e2e/data.cy.js` to target one spec.
+
+Tests use `http://127.0.0.1:6006` by default. Set `CYPRESS_BASE_URL` to target another local Storybook port. CI serves the static build and waits for the story iframe before testing.
 
 For the standalone gallery, run `npm run build` then `npm run demo` and open [the local demo](http://127.0.0.1:4173/demo/index.html). Rebuild after SCSS changes.
 
