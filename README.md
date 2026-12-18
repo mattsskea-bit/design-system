@@ -41,9 +41,15 @@ For the standalone gallery, run `npm run build` then `npm run demo` and open [th
 
 ## Use in a project
 
-The package is private. For a local consumer, run `npm pack` in this repository to rebuild and create a tarball. From the consumer directory, run `npm install ../design-system/mss-design-system-0.1.0-alpha.0.tgz` with the actual path and filename printed by npm. No registry installation or publishing is required.
+Run `npm pack` in this repository after `npm ci`. The prepack script builds both compiled files from source, even on a checkout without `dist/`. The package stays private. Install the tarball in each consumer project using its actual relative path.
 
-For plain HTML, copy both files from `dist/` into the served directory. With a bundler, import `@mss/design-system/styles.css` and import behaviours from `@mss/design-system`. SCSS consumers can use `@mss/design-system/scss`.
+```sh
+npm install ../design-system/mss-design-system-0.1.0-alpha.0.tgz
+```
+
+### Vanilla HTML and JavaScript
+
+Copy `index.js` and `styles.css` from `node_modules/@mss/design-system/dist/` beside this HTML file and serve the directory over HTTP. With a bundler, import `@mss/design-system/styles.css` and import behaviours from `@mss/design-system`. SCSS consumers can use `@mss/design-system/scss`.
 
 ```html
 <link rel="stylesheet" href="./styles.css">
@@ -61,6 +67,54 @@ For plain HTML, copy both files from `dist/` into the served directory. With a b
 ```
 
 Use `data-theme="light"` for Nordic Teal, `dark` for Midnight Teal or `system` for the OS preference. Roots can be nested. Override semantic properties locally, for example `.ds-root.compact { --ds-space: .75rem; }`. Initialise behaviours after mounting and call their cleanup functions on unmount. Field enhancement returns an object with `validate()` and `destroy()`.
+
+### Vue 3
+
+Use this single-file component in a Vue 3 app. Each mounted instance owns its switch and removes the listener on unmount.
+
+```vue
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue';
+import { enhanceThemeToggle } from '@mss/design-system';
+import '@mss/design-system/styles.css';
+
+const root = ref(null);
+const input = ref(null);
+let dispose;
+onMounted(() => { dispose = enhanceThemeToggle(root.value, input.value); });
+onUnmounted(() => dispose?.());
+</script>
+
+<template>
+  <section ref="root" class="ds-root" data-theme="light">
+    <label><input ref="input" type="checkbox" role="switch"> Dark theme</label>
+    <button type="button" class="ds-button ds-button--primary">Continue</button>
+  </section>
+</template>
+```
+
+### React
+
+Render `<ThemeExample />` in a React app with JSX and CSS imports. The effect returns the cleanup function directly.
+
+```jsx
+import { useEffect, useRef } from 'react';
+import { enhanceThemeToggle } from '@mss/design-system';
+import '@mss/design-system/styles.css';
+
+export default function ThemeExample() {
+  const root = useRef(null);
+  const input = useRef(null);
+  useEffect(() => enhanceThemeToggle(root.current, input.current), []);
+
+  return (
+    <section ref={root} className="ds-root" data-theme="light">
+      <label><input ref={input} type="checkbox" role="switch" /> Dark theme</label>
+      <button type="button" className="ds-button ds-button--primary">Continue</button>
+    </section>
+  );
+}
+```
 
 ## Accessibility and safety
 
