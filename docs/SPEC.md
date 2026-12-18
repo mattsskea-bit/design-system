@@ -5,7 +5,7 @@ Reusable, standalone vanilla HTML, JavaScript ES modules, SCSS and BEM design sy
 
 ## Approved themes and recent amendments
 - Nordic Teal light **default**; Midnight Teal dark uses near-black page background, charcoal/navy surfaces and teal accent.
-- The global Storybook toolbar chooses the initial preview theme; every isolated component story has a local dark-mode switch. The standalone gallery supports global and per-preview toggles. Nested scopes enable dark components on a light page. Optional system mode supports OS preference.
+- One global Storybook toolbar control switches the manager, Docs pages and all story previews together between Nordic Teal (default) and Midnight Teal. The standalone gallery supports global and per-preview toggles. Nested scopes enable dark components on a light page. Optional system mode supports OS preference.
 - Design tokens: background, cards/surfaces, raised surface, text, muted, primary/on-primary, secondary, border/control boundary, focus, danger, success, warning, motion, spacing, radius and font.
 - Control-border in light theme is slightly darker than original planning palette, to support contrast on all surfaces. No decorative colours are used for essential text except when contrast is tested.
 - All components responsive: phone, tablet, desktop. Native semantics, keyboard interaction, reduced-motion and WCAG 2.2 AA target.
@@ -52,7 +52,7 @@ The host must enforce a Content-Security-Policy response header. Set [frame-src]
 
 ## Storybook and interactive examples
 
-The MSS Design System manager uses a light theme. Each preview retains an independent theme. Docs show one canvas per story with static API tables, defaults and HTML from the rendered example. Live Controls are available in individual stories. Saving arguments to source from the UI is disabled for factory-generated stories. Initialise the corresponding behaviour after inserting markup. When replacing a preview, dispose listeners and close its dialog. Use bundled images and in-page fragment links in controls.
+Docs show headings and responsive previews using the global toolbar theme. Individual stories provide live Controls and HTML from the rendered example. Saving arguments to source from the UI is disabled for factory-generated stories. Initialise the corresponding behaviour after inserting markup. When replacing a preview, dispose listeners and close its dialog. Use bundled images and in-page fragment links in controls.
 
 - Use `enhanceBurger(root)` on a .ds-menu containing a .ds-burger button and nav with matching aria-controls and id. Below 48rem the disclosure starts closed. Escape restores focus. Header enhancement uses the same behaviour. Current links use aria-current="page".
 - Table search matches any field in the 100 synthetic rows before pagination. Changing the query or page size resets to page one. Single and multiple local file examples share the 5 MiB limit per file.

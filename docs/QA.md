@@ -1,5 +1,14 @@
 # Alpha QA checklist
 
+## DS-09.2 verification and owner acceptance
+
+Matthew Skea accepted the DS-09.2 review results. Production release approval and the unchecked manual checks below remain open.
+
+- All 53 Cypress tests and 27 unit tests passed. The dependency audit reported zero known vulnerabilities.
+- Axe detected no violations in 48 Storybook previews across both themes at 320px and 1440px. No page-level horizontal overflow was observed at 320, 375, 768, 1024 or 1440px.
+- Chrome checks confirmed dialog focus containment, Escape dismissal and focus restoration, validation error associations, global theme switching and live HTML updates. Targeted checks covered independent menu instances, listener cleanup and hero observer disposal.
+- Long-content samples passed reflow checks. The review used a simulated 200% viewport and emulated reduced motion and forced colours. Actual browser zoom, Windows High Contrast, screen readers, cross-browser and physical device checks still require manual verification.
+
 ## Cypress browser coverage
 
 Run `npm run cypress:run` against local Storybook as described in README.md. Each story has a named smoke test. Keep IDs in sync when renaming stories.
@@ -21,7 +30,7 @@ Manual release checks remain for screen reader announcements, keyboard focus vis
 
 ## DS-08.1 owner review
 
-- [ ] Compare the light manager, independent component themes, live controls and HTML snippets. Check multiple previews for repeated IDs or stale listeners after editing args.
+- [ ] Switch themes from the global toolbar and compare the manager, Docs and story previews. Review live controls and HTML snippets. Check multiple previews for repeated IDs or stale listeners after editing args.
 - [ ] Review the Modular logo, static favicon, transitions, long content, keyboard and reduced motion in Chrome, Safari and Firefox.
 - [ ] Verify menu controls and active links, backdrop versus inside clicks, validation announcements, multiple-file errors and clearing search on a later page. Use synthetic data only.
 
@@ -30,7 +39,7 @@ Manual release checks remain for screen reader announcements, keyboard focus vis
 - [ ] Run npm install, npm run check and npm run build:storybook.
 - [ ] Open Storybook, choose the phone, tablet and desktop viewports; also test 320px width and 200% zoom.
 - [ ] Confirm no page-level horizontal overflow; table is an independently scrollable labelled region.
-- [ ] Toggle each component dark/light; review nested dark scope on a light page. Test system theme explicitly.
+- [ ] Review each component in both global Storybook themes. Separately verify a nested dark scope on a light page and test system theme explicitly.
 - [ ] Verify keyboard sequence and visible focus using Tab/Shift+Tab; no positive tabindex. Open/close mobile menu with Enter/Escape. Test tabs with arrow keys/Home/End.
 - [ ] Open modal, test native focus containment, Escape and focus restoration.
 - [ ] DS-08 — With NVDA or VoiceOver, verify the dialog name and description, long-content reading order, return focus and inactive background. Confirm each alert severity and dismissal label is clear, status updates are announced once and the spinner has one loading message.
