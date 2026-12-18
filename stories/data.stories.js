@@ -1,7 +1,7 @@
 import { example, option, text } from './example.js';
 import { mountPagination } from '../src/index.js';
 
-export default { title: 'Data', tags: ['autodocs'] };
+export default { title: 'Data/Table and pagination', tags: ['autodocs'] };
 
 export const TablePagination = example('Table & pagination', 'Search all 100 synthetic rows by ID, project, type or status. Filtering and page-size changes return to page one.', {
   caption: option('Sample projects', 'Visible table caption.'),

@@ -1,5 +1,16 @@
 @use 'tokens';
 
+.ds-link {
+  color: var(--ds-secondary);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+  &:visited { color: var(--ds-muted); }
+  &:hover, &:focus-visible { color: var(--ds-text); text-decoration-thickness: .14em; }
+  &:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+  &:active { color: var(--ds-success); }
+}
+
 .ds-button {
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
   min-height: 44px; padding: var(--ds-space-control) var(--ds-space); border: 1px solid transparent;
@@ -78,8 +89,8 @@
     &.ds-hero--text-top, &.ds-hero--image-right { --ds-enter-y: -.5rem; }
     &.ds-hero--overlay { --ds-enter-y: .25rem; }
   }
-  &--animate &__content, &--animate &__image { animation: ds-enter var(--ds-motion-enter) var(--ds-ease); }
-  &--animate &__image { animation-name: ds-image-enter; }
+  &--animate:where([data-entering]) &__content, &--animate:where([data-entering]) &__image { animation: ds-enter var(--ds-motion-enter) var(--ds-ease); }
+  &--animate:where([data-entering]) &__image { animation-name: ds-image-enter; }
 }
 @media (min-width: 48rem) {
   .ds-hero--image-left, .ds-hero--image-right { grid-template-columns: repeat(2, minmax(0, 1fr)); }

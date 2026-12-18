@@ -1,6 +1,6 @@
 import { example, option, text } from './example.js';
 
-export default { title: 'Feedback', tags: ['autodocs'] };
+export default { title: 'Feedback/Components', tags: ['autodocs'] };
 
 export const Alerts = example('Alerts', 'Persistent messages with visible severity labels and keyboard dismissal.', {
   severity: option('All', 'Show every example or one severity.', ['All', 'Information', 'Success', 'Warning', 'Error']),

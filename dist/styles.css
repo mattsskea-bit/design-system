@@ -437,6 +437,27 @@
   transform: none;
 }
 
+.ds-link {
+  color: var(--ds-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.ds-link:visited {
+  color: var(--ds-muted);
+}
+.ds-link:hover, .ds-link:focus-visible {
+  color: var(--ds-text);
+  text-decoration-thickness: 0.14em;
+}
+.ds-link:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 3px;
+}
+.ds-link:active {
+  color: var(--ds-success);
+}
+
 .ds-button {
   display: inline-flex;
   align-items: center;
@@ -749,10 +770,10 @@
 .ds-hero--animate.ds-hero--overlay {
   --ds-enter-y: .25rem;
 }
-.ds-hero--animate .ds-hero__content, .ds-hero--animate .ds-hero__image {
+.ds-hero--animate:where([data-entering]) .ds-hero__content, .ds-hero--animate:where([data-entering]) .ds-hero__image {
   animation: ds-enter var(--ds-motion-enter) var(--ds-ease);
 }
-.ds-hero--animate .ds-hero__image {
+.ds-hero--animate:where([data-entering]) .ds-hero__image {
   animation-name: ds-image-enter;
 }
 

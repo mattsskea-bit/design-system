@@ -27,19 +27,17 @@ export function example(title, description, fields, configure, factory) {
       const last = useRef(null);
       const signature = JSON.stringify(values);
       if (last.current?.signature !== signature) {
-        const theme = last.current?.global === global ? last.current.scope.dataset.theme : global;
         let cleanup;
-        const scope = preview(title, () => {
+        const scope = preview(null, () => {
           const root = render();
-          cleanup = configure(root, values);
+          cleanup = configure(root, values, context);
           return root;
-        }, theme);
+        }, global);
         last.current = { signature, global, scope, cleanup };
       }
       const { scope, cleanup } = last.current;
       if (last.current.global !== global) {
         setTheme(scope, global);
-        scope.querySelector('.demo-preview__head input').checked = global === 'dark';
         last.current.global = global;
       }
       useEffect(() => () => {

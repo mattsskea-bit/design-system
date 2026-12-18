@@ -2,6 +2,17 @@ import { example, option, options, text } from './example.js';
 
 export default { title: 'Navigation', tags: ['autodocs'] };
 
+export const Link = example('Link', 'A native, underlined link. Use a descriptive label and a page fragment or HTTPS destination.', {
+  label: option('Explore forms', 'Visible link text.'),
+  href: option('#forms', 'Page fragment or HTTPS URL. Invalid values retain the example destination.')
+}, (root, args) => {
+  text(root, 'a', args.label);
+  const href = args.href.trim();
+  if (href.startsWith('#') || (URL.canParse(href) && new URL(href).protocol === 'https:')) {
+    root.querySelector('a').href = href;
+  }
+});
+
 const menu = option('Menu', 'Visible name of the mobile menu toggle.');
 function links(root, args) {
   const labels = options(args.labels);

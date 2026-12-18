@@ -1,7 +1,7 @@
 import { example, option, text } from './example.js';
 
-export default { title: 'Foundations', tags: ['autodocs'] };
-export const BodyAndTokens = example('Body & tokens', 'Scoped typography and semantic colours. Use the local switch to compare themes.', {
+export default { title: 'Foundations/Layout and tokens', tags: ['autodocs'] };
+export const BodyAndTokens = example('Body & tokens', 'Scoped typography and semantic colours. Use the toolbar to compare themes.', {
   heading: option('Page heading', 'Level one heading.'),
   section: option('Section heading', 'Level two heading.'),
   subheading: option('Component heading', 'Level three heading.')
