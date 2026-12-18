@@ -1,6 +1,6 @@
-# MSS Design System
+# Nordic UI
 
-MSS Design System is a private, framework-independent library of responsive UI components. It uses semantic HTML, vanilla JavaScript ES modules, SCSS, BEM and scoped CSS custom properties. Storybook HTML with Vite provides live examples, HTML snippets and accessibility tools.
+Nordic UI is a framework-independent library of responsive UI components released under the [MIT licence](LICENSE). It uses semantic HTML, vanilla JavaScript ES modules, SCSS, BEM and scoped CSS custom properties. Storybook HTML with Vite provides live examples, HTML snippets and accessibility tools.
 
 - **Foundations and navigation** include a 12-column grid, typography, themes, headers, burger menus, footers and breadcrumbs.
 - **Forms and feedback** include native fields, validation, local file selection, progress, alerts, dialogs, tabs and accordions.
@@ -30,38 +30,55 @@ Tests use `http://127.0.0.1:6006` by default. Set `CYPRESS_BASE_URL` to target a
 
 For the standalone gallery, run `npm run build` then `npm run demo` and open [the local demo](http://127.0.0.1:4173/demo/index.html). Rebuild after SCSS changes.
 
-| Command | Purpose |
-| --- | --- |
-| `npm test` | Node behaviour and contrast tests |
-| `npm run lint` | ESLint |
-| `npm run check` | Lint, test and build the package |
-| `npm run build` | Generate `dist/styles.css` and `dist/index.js` |
+| Command                   | Purpose                                              |
+| ------------------------- | ---------------------------------------------------- |
+| `npm test`                | Node behaviour and contrast tests                    |
+| `npm run lint`            | ESLint                                               |
+| `npm run check`           | Lint, test and build the package                     |
+| `npm run build`           | Generate `dist/styles.css` and `dist/index.js`       |
 | `npm run build:storybook` | Generate static documentation in `storybook-static/` |
-| `npm run format` | Rewrite source files with Prettier |
+| `npm run format`          | Rewrite source files with Prettier                   |
 
 ## Use in a project
 
-Run `npm pack` in this repository after `npm ci`. The prepack script builds both compiled files from source, even on a checkout without `dist/`. The package stays private. Install the tarball in each consumer project using its actual relative path.
+Once published, install the public alpha in your application with the explicit `alpha` tag.
 
 ```sh
-npm install ../design-system/mss-design-system-0.1.0-alpha.0.tgz
+npm install @mss-dk/nordic-ui@alpha
+```
+
+For local testing, run `npm pack` after `npm ci` in this repository. The prepack script rebuilds both compiled files. From the consumer directory, run `npm install ../design-system/mss-dk-nordic-ui-0.1.0-alpha.0.tgz` using the actual path to the archive.
+
+### Styles and modules
+
+With a bundler, import the stylesheet once and import the behaviours you need.
+
+```js
+import "@mss-dk/nordic-ui/styles.css";
+import { enhanceThemeToggle } from "@mss-dk/nordic-ui";
+```
+
+To compile the styles yourself, use Dart Sass with its Node package importer (`sass --pkg-importer=node app.scss app.css`). Load this SCSS entry in place of the compiled stylesheet.
+
+```scss
+@use "pkg:@mss-dk/nordic-ui/scss" as nordic;
 ```
 
 ### Vanilla HTML and JavaScript
 
-Copy `index.js` and `styles.css` from `node_modules/@mss/design-system/dist/` beside this HTML file and serve the directory over HTTP. With a bundler, import `@mss/design-system/styles.css` and import behaviours from `@mss/design-system`. SCSS consumers can use `@mss/design-system/scss`.
+Copy `index.js` and `styles.css` from `node_modules/@mss-dk/nordic-ui/dist/` beside this HTML file and serve the directory over HTTP.
 
 ```html
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css" />
 <section class="ds-root" data-theme="light">
   <label for="theme">Dark theme</label>
-  <input id="theme" type="checkbox" role="switch">
+  <input id="theme" type="checkbox" role="switch" />
   <button type="button" class="ds-button ds-button--primary">Continue</button>
 </section>
 <script type="module">
-  import { enhanceThemeToggle } from './index.js';
-  const input = document.querySelector('#theme');
-  const dispose = enhanceThemeToggle(input.closest('.ds-root'), input);
+  import { enhanceThemeToggle } from "./index.js";
+  const input = document.querySelector("#theme");
+  const dispose = enhanceThemeToggle(input.closest(".ds-root"), input);
   // Call dispose() before removing this instance.
 </script>
 ```
@@ -70,24 +87,28 @@ Use `data-theme="light"` for Nordic Teal, `dark` for Midnight Teal or `system` f
 
 ### Vue 3
 
-Use this single-file component in a Vue 3 app. Each mounted instance owns its switch and removes the listener on unmount.
+Use this single-file component in a Vue 3 app.
 
 ```vue
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
-import { enhanceThemeToggle } from '@mss/design-system';
-import '@mss/design-system/styles.css';
+import { ref, onMounted, onUnmounted } from "vue";
+import { enhanceThemeToggle } from "@mss-dk/nordic-ui";
+import "@mss-dk/nordic-ui/styles.css";
 
 const root = ref(null);
 const input = ref(null);
 let dispose;
-onMounted(() => { dispose = enhanceThemeToggle(root.value, input.value); });
+onMounted(() => {
+  dispose = enhanceThemeToggle(root.value, input.value);
+});
 onUnmounted(() => dispose?.());
 </script>
 
 <template>
   <section ref="root" class="ds-root" data-theme="light">
-    <label><input ref="input" type="checkbox" role="switch"> Dark theme</label>
+    <label
+      ><input ref="input" type="checkbox" role="switch" /> Dark theme</label
+    >
     <button type="button" class="ds-button ds-button--primary">Continue</button>
   </section>
 </template>
@@ -98,9 +119,9 @@ onUnmounted(() => dispose?.());
 Render `<ThemeExample />` in a React app with JSX and CSS imports. The effect returns the cleanup function directly.
 
 ```jsx
-import { useEffect, useRef } from 'react';
-import { enhanceThemeToggle } from '@mss/design-system';
-import '@mss/design-system/styles.css';
+import { useEffect, useRef } from "react";
+import { enhanceThemeToggle } from "@mss-dk/nordic-ui";
+import "@mss-dk/nordic-ui/styles.css";
 
 export default function ThemeExample() {
   const root = useRef(null);
@@ -109,8 +130,12 @@ export default function ThemeExample() {
 
   return (
     <section ref={root} className="ds-root" data-theme="light">
-      <label><input ref={input} type="checkbox" role="switch" /> Dark theme</label>
-      <button type="button" className="ds-button ds-button--primary">Continue</button>
+      <label>
+        <input ref={input} type="checkbox" role="switch" /> Dark theme
+      </label>
+      <button type="button" className="ds-button ds-button--primary">
+        Continue
+      </button>
     </section>
   );
 }
