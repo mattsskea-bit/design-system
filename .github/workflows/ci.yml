@@ -23,4 +23,13 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build:storybook
+      - name: Test individual Storybook stories
+        run: |
+          node_modules/.bin/vite preview --outDir storybook-static --host 127.0.0.1 --port 6006 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --retry 20 --retry-delay 1 --retry-connrefused --max-time 5 \
+            --silent --show-error --output /dev/null http://127.0.0.1:6006/iframe.html
+          kill -0 "$server"
+          npm run cypress:run
       - run: npm pack --dry-run --ignore-scripts

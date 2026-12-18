@@ -1,6 +1,9 @@
 node_modules/
 storybook-static/
 coverage/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
 dist/
 *.tgz
 .env*
